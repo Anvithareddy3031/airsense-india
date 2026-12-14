@@ -101,3 +101,7 @@ Then open http://localhost:5197. The `web` folder is a static site, so it can be
 - `web/app.js`, `web/charts.js`: the interface
 
 Data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), CAMS and ERA5.
+
+## Licence
+
+Code: [MIT](LICENSE). Data: air quality and weather from [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), based on Copernicus CAMS and ECMWF ERA5.
