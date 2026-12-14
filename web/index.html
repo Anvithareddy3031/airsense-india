@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="AI forecasts of PM2.5 air pollution for 30 Indian cities, 72 hours ahead, with health advice and a dashboard for officials.">
+<title>AirSense India — know your air 3 days ahead</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+             "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<div id="loader"><div class="orb"></div><p id="loadText">Loading forecasts…</p></div>
+<div id="tip"></div>
+
+<a class="skip" href="#content">Skip to main content</a>
+<div class="topbar">
+  <div class="wrap">
+    <span>Air Quality Forecast Portal · Research prototype, not an official Government service</span>
+    <span class="tb-right"><span id="issued"></span><span class="sizer" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text">A−</button><button data-size="0" aria-label="Normal text">A</button><button data-size="1" aria-label="Larger text">A+</button></span></span>
+  </div>
+</div>
+<div class="brandbar">
+  <div class="wrap">
+    <a class="brand" href="#/">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#0b3d74"/><path d="M8 17c4-4 8 4 12 0s8 4 12 0M8 23c4-4 8 4 12 0s8 4 12 0M8 29c4-4 8 4 12 0s8 4 12 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="29" cy="10" r="3.2" fill="#f28c28"/></svg>
+      <span><b>AirSense India</b><small>PM2.5 Air Quality Forecasting &amp; Early Warning System</small></span>
+    </a>
+  </div>
+</div>
+<nav>
+  <div class="wrap navwrap">
+  <a class="logo" href="#/">AirSense</a>
+  <button id="menuBtn" class="menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><i></i><i></i><i></i></button>
+  <div class="nav-links" id="navLinks">
+  <a href="#/" data-route="home">Home</a>
+  <a href="#/forecast" data-route="forecast">City forecast</a>
+  <a href="#/dashboard" data-route="dashboard">Officials' dashboard</a>
+  <a href="#/compare" data-route="compare">Compare</a>
+  <a href="#/insights" data-route="insights">Insights</a>
+  <a href="#/method" data-route="method">Method &amp; data</a>
+  </div>
+  <button id="searchBtn" class="search-btn" aria-label="Search cities and pages"><span>Search city</span><kbd>Ctrl K</kbd></button>
+  </div>
+</nav>
+<div id="content"></div>
+<div id="palette" hidden>
+  <div class="palette-box" role="dialog" aria-label="Search">
+    <input id="paletteInput" placeholder="Search a city or page…" autocomplete="off">
+    <ul id="paletteList"></ul>
+    <p class="palette-hint">↑ ↓ to move · Enter to open · Esc to close</p>
+  </div>
+</div>
+
+<!-- ======================= HOME ======================= -->
+<div class="page" data-page="home">
+<div class="intro">
+  <div class="wrap intro-grid">
+    <div>
+      <p class="eyebrow">National air quality outlook · 30 cities</p>
+      <h1>Know your air 3 days ahead</h1>
+      <p class="lead">Hourly PM2.5 forecasts for the next 72 hours, health advice for citizens and a risk dashboard for officials. The forecasting model learned from <b id="statHours">–</b> hours of past air-quality and weather data.</p>
+      <div class="cta"><a class="btn primary" href="#/forecast">Check your city</a><a class="btn" href="#/dashboard">Officials' dashboard</a></div>
+    </div>
+    <ul class="facts">
+      <li><b>72 h</b><span>hourly forecast with a likely range</span></li>
+      <li><b>30</b><span>major cities across India</span></li>
+      <li><b>6</b><span>CPCB health bands with advice</span></li>
+    </ul>
+  </div>
+</div>
+<div class="wrap">
+<div class="panel-head"><h2>Live map</h2><p>Pillar height and colour show PM2.5. The shading between cities is estimated from the nearest cities. Select a city, or press ▶ to replay the last 4 months.</p></div>
+<div id="map">
+  <canvas id="scene"></canvas>
+  <div id="labels"></div>
+  <aside class="rank glass">
+    <h3>Dirtiest air right now</h3>
+    <p class="mini">Tiny dust in the air (PM2.5). Lower is better.</p>
+    <ol id="rank"></ol>
+  </aside>
+  <div class="layers glass" role="group" aria-label="Map layers">
+    <small>Map layer</small>
+    <button data-layer="pollution" class="on">Pollution</button>
+    <button data-layer="terrain">Terrain</button>
+    <label class="switch"><input type="checkbox" id="windToggle" checked><span></span>Wind</label>
+  </div>
+  <div class="timeline glass">
+    <button id="play" aria-label="Play the last 4 months">▶</button>
+    <div class="when"><b id="clock">–</b><small id="natAvg"></small></div>
+    <input id="time" type="range" step="1" aria-label="Pick a date and time">
+    <div class="scale"><div class="scale-bar"></div><div class="scale-ticks"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span><span>250</span><span>µg/m³</span></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</div>
+</div>
+<main>
+  <section>
+    <div class="head"><p class="eyebrow">National snapshot</p><h2>India's air at a glance</h2><p id="snapWhen"></p></div>
+    <div class="kpi-row" id="snapshot"></div>
+  </section>
+  <section>
+    <div class="head"><p class="eyebrow">Rankings</p><h2>Who's breathing what</h2><p>Right now, and what the AI expects over the next 24 hours.</p></div>
+    <div class="grid three">
+      <div class="card"><h3>Most polluted now</h3><ol class="ranking" id="rankWorst"></ol></div>
+      <div class="card"><h3>Cleanest now</h3><ol class="ranking" id="rankBest"></ol></div>
+      <div class="card"><h3>Biggest change expected <small>next 24 h</small></h3><ol class="ranking" id="rankMove"></ol></div>
+    </div>
+  </section>
+  <section>
+    <div class="head"><p class="eyebrow">How it works</p><h2>Three steps, no jargon</h2></div>
+    <div class="steps">
+      <div class="card step"><span class="num">1</span><h3>It watches the air</h3><p>Every hour, for every city: how much dust and smoke is in the air, plus wind, rain, heat and humidity.</p></div>
+      <div class="card step"><span class="num">2</span><h3>It learned the patterns</h3><p>We showed the AI almost 4 years of this history, so it learned things like “calm winter nights trap smoke” and “rain washes dust away”.</p></div>
+      <div class="card step"><span class="num">3</span><h3>It predicts the next 3 days</h3><p>From the past week, it predicts the next 72 hours, says how sure it is, and warns if the air may turn unhealthy.</p></div>
+    </div>
+    <div class="card explainer">
+      <div class="pm"><b>What is PM2.5?</b><p>Dust, smoke and soot so tiny (30 times thinner than a hair) that it slips deep into the lungs and blood. It is the pollutant that most harms health. The number is how many micrograms float in one cubic metre of air. <b>India's safe limit is 60 for a 24-hour average.</b></p></div>
+      <div id="bandGuide" class="bandguide"></div>
+    </div>
+  </section>
+  <section>
+    <div class="head"><p class="eyebrow">Explore</p><h2>Built for citizens and officials</h2></div>
+    <div class="tiles">
+      <a class="card tile" href="#/forecast"><b>City forecast</b><p>Your city's next 72 hours, health advice, the best time to go outside, and why the AI thinks so.</p><span>Open →</span></a>
+      <a class="card tile" href="#/dashboard"><b>Officials' dashboard</b><p>All 30 cities ranked by risk, with a downloadable table and a printable daily bulletin.</p><span>Open →</span></a>
+      <a class="card tile" href="#/compare"><b>Compare cities</b><p>Put up to three cities side by side to see which will be cleaner.</p><span>Open →</span></a>
+      <a class="card tile" href="#/insights"><b>Insights</b><p>Which cities share pollution patterns, every day since 2023, and the strangest days.</p><span>Open →</span></a>
+      <a class="card tile" href="#/method"><b>Method &amp; data</b><p>How it was built, how fairly it was tested, and its limits.</p><span>Open →</span></a>
+    </div>
+  </section>
+</main>
+</div>
+
+<!-- ======================= CITY FORECAST ======================= -->
+<div class="page" data-page="forecast"><main>
+<section id="studio">
+  <div class="head"><p class="eyebrow">City forecast</p><h2>What will the air be like?</h2>
+    <p>Choose a city to see its air for the next 3 days, what to do about it, and why the AI expects it.</p></div>
+  <div class="card timebar">
+    <label class="field"><small>City</small><select id="city" aria-label="City"></select></label>
+    <div class="field when2"><small>Forecast made at</small><b id="clock2"></b></div>
+    <div class="stepper" role="group" aria-label="Move forecast time">
+      <button data-step="-24" title="One day earlier">−1 day</button><button data-step="-1" title="One hour earlier">−1 h</button>
+      <button data-step="1" title="One hour later">+1 h</button><button data-step="24" title="One day later">+1 day</button>
+      <button data-step="latest" class="primary">Latest</button>
+    </div>
+    <input id="time2" type="range" step="1" aria-label="Forecast time">
+    <p class="note">Tip: step back in time to test the AI. It only sees the past, so you can compare its forecast with what really happened.</p>
+  </div>
+  <div class="card summary" id="summary"></div>
+  <div class="card hourly"><h3>Hourly forecast <small>next 24 hours</small></h3><div id="hourly" class="hours"></div></div>
+  <div class="grid two">
+    <div class="card"><h3>Pollutants <small>last 48 hours</small></h3><div id="pollutants" class="prows"></div></div>
+    <div class="card"><h3>Weather <small>last 48 hours</small></h3><div id="weather" class="prows"></div>
+      <p class="note" style="margin-top:12px">Weather matters: calm wind, cold nights and high humidity trap pollution near the ground; wind and rain clear it.</p></div>
+  </div>
+  <div class="grid studio">
+    <div class="card wide">
+      <h3>The next 3 days, hour by hour</h3>
+      <div class="legend-line" id="fcLegend"></div>
+      <canvas id="forecast"></canvas>
+    </div>
+    <div class="card gauge">
+      <h3>Will the air turn unhealthy?</h3>
+      <svg viewBox="0 0 200 118" role="img" aria-label="Chance of unhealthy air">
+        <path class="track" d="M16 104 A84 84 0 0 1 184 104"/>
+        <path id="arc" d="M16 104 A84 84 0 0 1 184 104"/>
+        <text id="pct" x="100" y="96">–</text>
+      </svg>
+      <p>chance the next 24 hours average above India's safe limit</p>
+      <p id="verdict" class="verdict"></p>
+      <div class="kpis">
+        <div><b id="kNow">–</b><small>now</small></div>
+        <div><b id="kNext">–</b><small>next 24 h (avg)</small></div>
+        <div><b id="kErr">–</b><small>how far off it was</small></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Why does the AI think so?</h3>
+      <p class="note">What pushed this forecast up (red) or down (blue).</p>
+      <div id="why"></div>
+    </div>
+    <div class="card wide">
+      <h3>Scenario simulator</h3>
+      <p class="note">Change the last 24 hours of weather and watch the forecast respond. This shows what the AI learned from the past, not a guaranteed effect.</p>
+      <div class="sliders">
+        <label>Wind strength <output></output><input type="range" id="sWind" min="0" max="3" step="0.1" value="1"></label>
+        <label>Extra rain (mm each hour) <output></output><input type="range" id="sRain" min="0" max="5" step="0.25" value="0"></label>
+        <label>More or less pollution today <output></output><input type="range" id="sPm" min="0.3" max="3" step="0.1" value="1"></label>
+        <label>Warmer or colder (°C) <output></output><input type="range" id="sTemp" min="-8" max="8" step="0.5" value="0"></label>
+      </div>
+      <div class="row"><button id="reset" class="ghost">Reset</button><span id="whatifText"></span></div>
+    </div>
+  </div>
+</section>
+</main></div>
+
+<!-- ======================= OFFICIALS' DASHBOARD ======================= -->
+<div class="page" data-page="dashboard"><main>
+<section>
+  <div class="head"><p class="eyebrow">Officials' dashboard</p><h2>Where should action come first?</h2>
+    <p>Every city's outlook for the next 3 days, ranked by the chance its air goes above the safe limit. Use it to prioritise health advisories and check the forecast against what happened.</p></div>
+  <div class="card timebar">
+    <div class="field when2"><small>Forecast issued at</small><b id="clock3"></b></div>
+    <div class="stepper" role="group" aria-label="Move forecast time">
+      <button data-step="-24">−1 day</button><button data-step="-1">−1 h</button>
+      <button data-step="1">+1 h</button><button data-step="24">+1 day</button>
+      <button data-step="latest" class="primary">Latest</button>
+    </div>
+    <input id="time3" type="range" step="1" aria-label="Forecast time">
+  </div>
+  <div class="kpi-row" id="dashKpis"></div>
+  <div class="card">
+    <div class="toolbar">
+      <div class="chips" id="dashFilter">
+        <button class="on" data-f="all">All cities</button>
+        <button data-f="risk">At risk (≥ 66%)</button>
+        <button data-f="watch">Watch (33–66%)</button>
+      </div>
+      <div class="actions">
+        <button id="csv" class="ghost">Download CSV</button>
+        <button id="print" class="primary">Print daily bulletin</button>
+      </div>
+    </div>
+    <div class="table-wrap"><table id="dashTable"></table></div>
+    <p class="note" style="margin-top:12px">Values are PM2.5 in µg/m³ (24-hour averages). “Chance unsafe” is the AI's probability that the next 24-hour average exceeds 60. Click a column to sort, or a city to open its forecast.</p>
+  </div>
+</section>
+</main></div>
+
+<!-- ======================= COMPARE ======================= -->
+<div class="page" data-page="compare"><main>
+<section>
+  <div class="head"><p class="eyebrow">Compare cities</p><h2>Which city will breathe easier?</h2>
+    <p>Pick up to three cities. Forecasts are made at the same moment so they can be compared fairly.</p></div>
+  <div class="controls" id="cmpPick"></div>
+  <div class="cmp-cards" id="cmpCards"></div>
+  <div class="card"><h3>Forecast side by side</h3><div class="legend-line" id="cmpLegend"></div><canvas id="cmpChart"></canvas></div>
+</section>
+</main></div>
+
+<!-- ======================= INSIGHTS ======================= -->
+<div class="page" data-page="insights"><main>
+<section id="dna">
+  <div class="head"><p class="eyebrow">Similar cities</p><h2>Which cities breathe alike?</h2>
+    <p>The AI grouped cities whose pollution rises and falls in the same way through the day and the year. Dots close together are look-alikes. Tap one.</p></div>
+  <div class="grid two">
+    <div class="card"><svg id="scatter" viewBox="0 0 520 400"></svg><div class="legend-line" id="clusters"></div></div>
+    <div class="card"><h3 id="calTitle"></h3><p class="note">Each small box is one day, coloured by how clean the air was. Notice the red winters.</p><canvas id="calendar"></canvas></div>
+  </div>
+</section>
+<section id="anomalies">
+  <div class="head"><p class="eyebrow">Unusual days</p><h2>Days that surprised the AI</h2>
+    <p>A separate AI learned what a normal day looks like. These days looked nothing like normal, which can point to events such as festivals, dust storms or crop burning. Tap one to open that city.</p></div>
+  <div id="cards" class="cards"></div>
+</section>
+</main></div>
+
+<!-- ======================= METHOD ======================= -->
+<div class="page" data-page="method"><main>
+<section>
+  <div class="head"><p class="eyebrow">Method &amp; data</p><h2>How AirSense was built</h2></div>
+  <div class="pipeline">
+    <div class="card"><span class="num">1</span><h3>Collect</h3><p>Hourly PM2.5, PM10, NO₂, O₃, SO₂, CO and six weather variables for 30 cities since January 2023.</p></div>
+    <div class="card"><span class="num">2</span><h3>Describe</h3><p>62 features per hour: the past week of PM2.5, other pollutants, wind, heat, humidity, rain, pressure, time of day and season.</p></div>
+    <div class="card"><span class="num">3</span><h3>Learn</h3><p>A neural network predicts all 72 hours at once, with a likely range. A second network estimates the chance of unsafe air.</p></div>
+    <div class="card"><span class="num">4</span><h3>Check</h3><p>Scored on a full year it never saw, against five other methods. The range is calibrated so it is honest about uncertainty.</p></div>
+    <div class="card"><span class="num">5</span><h3>Deliver</h3><p>Every model runs inside the web browser: no server, no cost, works for anyone with a link.</p></div>
+  </div>
+</section>
+<section id="lab">
+  <div class="head"><p class="eyebrow">Can you trust it?</p><h2>We tested it fairly</h2><p id="split"></p></div>
+  <div class="grid two">
+    <div class="card">
+      <h3>Who forecasts best?</h3>
+      <p class="note">Average mistake (lower is better), compared with simple guesses and other AI methods.</p>
+      <div id="hz" class="chips"></div>
+      <div id="board"></div>
+    </div>
+    <div class="card"><h3>The further ahead, the harder</h3><p class="note">Average mistake as the AI looks further into the future.</p><div class="legend-line" id="curveLegend"></div><canvas id="curve"></canvas></div>
+    <div class="card"><h3>Report card</h3><div id="alertStats" class="stats"></div>
+      <details class="expert"><summary>For experts: the technical numbers</summary><div id="expertStats"></div><canvas id="reliability"></canvas>
+        <p class="note">Calibration of the alert: on the dashed line, “70%” happens 70% of the time.</p></details>
+    </div>
+    <div class="card"><h3>Limits</h3>
+      <ul class="limits">
+        <li>Air-quality values come from the CAMS atmospheric model (Copernicus), not from CPCB ground stations. Local readings can differ.</li>
+        <li>No weather forecast is used, so sudden storms or dust events can be missed.</li>
+        <li>The site replays the most recent 4 months of data. It is not a live feed. Connecting it to live CPCB data is the next step.</li>
+        <li>It supports decisions; it does not replace official CPCB or IMD alerts.</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Data sources</h3>
+      <ul class="limits">
+        <li>Air quality: CAMS global atmospheric composition forecasts and reanalysis, via Open-Meteo (CC BY 4.0).</li>
+        <li>Weather: ERA5 reanalysis (ECMWF), via Open-Meteo.</li>
+        <li>Terrain: Open-Meteo elevation API.</li>
+        <li>Health bands: CPCB National Air Quality Index breakpoints for PM2.5.</li>
+        <li>Cigarette equivalent: Berkeley Earth (Muller &amp; Muller, 2015).</li>
+      </ul>
+    </div>
+    <div class="card"><h3>Built with</h3>
+      <ul class="limits">
+        <li>Python, PyTorch and scikit-learn for training.</li>
+        <li>Plain JavaScript and three.js for the browser app. No server needed.</li>
+        <li>A parity test checks the browser gives the same numbers as Python.</li>
+        <li>Source and instructions: see README in the project folder.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+</main></div>
+
+<!-- printable bulletin (shown only when printing) -->
+<div id="bulletin"></div>
+
+<footer>
+  <div class="foot">
+    <div><a class="logo" href="#/">AirSense India</a><p>AI forecasts of PM2.5 air pollution for 30 Indian cities, 72 hours ahead, with health advice for citizens and a dashboard for officials.</p></div>
+    <div><b>Explore</b><a href="#/forecast">City forecast</a><a href="#/dashboard">Officials' dashboard</a><a href="#/compare">Compare cities</a><a href="#/insights">Insights</a><a href="#/method">Method &amp; data</a></div>
+    <div><b>Data</b><a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo (CC BY 4.0)</a><a href="https://atmosphere.copernicus.eu/" target="_blank" rel="noopener">Copernicus CAMS</a><a href="https://cpcb.nic.in/" target="_blank" rel="noopener">CPCB AQI bands</a></div>
+    <div><b>Please note</b><p>Research prototype using atmospheric-model data, not CPCB station readings. It supports, and does not replace, official CPCB and IMD advisories.</p></div>
+  </div>
+  <p class="copy">Models run entirely in your browser · Press <kbd>Ctrl K</kbd> to search</p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

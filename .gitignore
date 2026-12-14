@@ -1,0 +1,10 @@
+# downloaded raw data (about 110 MB); recreate with: python pipeline/fetch.py
+data/raw/
+# local Vercel deploy copy
+deploy/
+.vercel/
+.claude/
+*.log
+__pycache__/
+*.pyc
+.env*
