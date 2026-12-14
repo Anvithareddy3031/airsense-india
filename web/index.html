@@ -6,8 +6,12 @@
 <meta name="description" content="AI forecasts of PM2.5 air pollution for 30 Indian cities, 72 hours ahead, with health advice and a dashboard for officials.">
 <title>AirSense India — know your air 3 days ahead</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b2545">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 <script type="importmap">
 {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
              "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}
@@ -21,7 +25,7 @@
 <div class="topbar">
   <div class="wrap">
     <span>Air Quality Forecast Portal · Research prototype, not an official Government service</span>
-    <span class="tb-right"><span id="issued"></span><span class="sizer" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text">A−</button><button data-size="0" aria-label="Normal text">A</button><button data-size="1" aria-label="Larger text">A+</button></span></span>
+    <span class="tb-right"><span id="issued"></span><span class="langs" role="group" aria-label="Language"><button data-lang="en" lang="en">English</button><button data-lang="hi" lang="hi">हिन्दी</button><button data-lang="te" lang="te">తెలుగు</button></span><span class="sizer" role="group" aria-label="Text size"><button data-size="-1" aria-label="Smaller text">A−</button><button data-size="0" aria-label="Normal text">A</button><button data-size="1" aria-label="Larger text">A+</button></span></span>
   </div>
 </div>
 <div class="brandbar">
@@ -44,13 +48,14 @@
   <a href="#/insights" data-route="insights">Insights</a>
   <a href="#/method" data-route="method">Method &amp; data</a>
   </div>
+  <button id="installBtn" class="install-btn" type="button" hidden>Install app</button>
   <button id="searchBtn" class="search-btn" aria-label="Search cities and pages"><span>Search city</span><kbd>Ctrl K</kbd></button>
   </div>
 </nav>
 <div id="content"></div>
 <div id="palette" hidden>
   <div class="palette-box" role="dialog" aria-label="Search">
-    <input id="paletteInput" placeholder="Search a city or page…" autocomplete="off">
+    <input id="paletteInput" aria-label="Search a city or page" placeholder="Search a city or page…" autocomplete="off">
     <ul id="paletteList"></ul>
     <p class="palette-hint">↑ ↓ to move · Enter to open · Esc to close</p>
   </div>
@@ -76,7 +81,7 @@
 <div class="wrap">
 <div class="panel-head"><h2>Live map</h2><p>Pillar height and colour show PM2.5. The shading between cities is estimated from the nearest cities. Select a city, or press ▶ to replay the last 4 months.</p></div>
 <div id="map">
-  <canvas id="scene"></canvas>
+  <canvas id="scene" role="img" aria-label="3D map of India showing PM2.5 at 30 cities"></canvas>
   <div id="labels"></div>
   <aside class="rank glass">
     <h3>Dirtiest air right now</h3>
@@ -152,7 +157,8 @@
     <input id="time2" type="range" step="1" aria-label="Forecast time">
     <p class="note">Tip: step back in time to test the AI. It only sees the past, so you can compare its forecast with what really happened.</p>
   </div>
-  <div class="card summary" id="summary"></div>
+  <div class="share-row"><button id="shareBtn" class="btn ghost" type="button">Share this forecast</button></div>
+  <div class="card summary" id="summary" aria-live="polite"></div>
   <div class="card hourly"><h3>Hourly forecast <small>next 24 hours</small></h3><div id="hourly" class="hours"></div></div>
   <div class="grid two">
     <div class="card"><h3>Pollutants <small>last 48 hours</small></h3><div id="pollutants" class="prows"></div></div>
@@ -163,7 +169,7 @@
     <div class="card wide">
       <h3>The next 3 days, hour by hour</h3>
       <div class="legend-line" id="fcLegend"></div>
-      <canvas id="forecast"></canvas>
+      <canvas id="forecast" role="img" aria-label="Chart of the past week and the 72-hour PM2.5 forecast for the selected city"></canvas>
     </div>
     <div class="card gauge">
       <h3>Will the air turn unhealthy?</h3>
@@ -240,7 +246,7 @@
     <p>Pick up to three cities. Forecasts are made at the same moment so they can be compared fairly.</p></div>
   <div class="controls" id="cmpPick"></div>
   <div class="cmp-cards" id="cmpCards"></div>
-  <div class="card"><h3>Forecast side by side</h3><div class="legend-line" id="cmpLegend"></div><canvas id="cmpChart"></canvas></div>
+  <div class="card"><h3>Forecast side by side</h3><div class="legend-line" id="cmpLegend"></div><canvas id="cmpChart" role="img" aria-label="Chart comparing PM2.5 forecasts for the chosen cities"></canvas></div>
 </section>
 </main></div>
 
@@ -251,7 +257,7 @@
     <p>The AI grouped cities whose pollution rises and falls in the same way through the day and the year. Dots close together are look-alikes. Tap one.</p></div>
   <div class="grid two">
     <div class="card"><svg id="scatter" viewBox="0 0 520 400"></svg><div class="legend-line" id="clusters"></div></div>
-    <div class="card"><h3 id="calTitle"></h3><p class="note">Each small box is one day, coloured by how clean the air was. Notice the red winters.</p><canvas id="calendar"></canvas></div>
+    <div class="card"><h3 id="calTitle"></h3><p class="note">Each small box is one day, coloured by how clean the air was. Notice the red winters.</p><canvas id="calendar" role="img" aria-label="Calendar of daily PM2.5 for the selected city since 2023"></canvas></div>
   </div>
 </section>
 <section id="anomalies">
@@ -282,16 +288,16 @@
       <div id="hz" class="chips"></div>
       <div id="board"></div>
     </div>
-    <div class="card"><h3>The further ahead, the harder</h3><p class="note">Average mistake as the AI looks further into the future.</p><div class="legend-line" id="curveLegend"></div><canvas id="curve"></canvas></div>
+    <div class="card"><h3>The further ahead, the harder</h3><p class="note">Average mistake as the AI looks further into the future.</p><div class="legend-line" id="curveLegend"></div><canvas id="curve" role="img" aria-label="Chart of average forecast mistake by hours ahead"></canvas></div>
     <div class="card"><h3>Report card</h3><div id="alertStats" class="stats"></div>
-      <details class="expert"><summary>For experts: the technical numbers</summary><div id="expertStats"></div><canvas id="reliability"></canvas>
+      <details class="expert"><summary>For experts: the technical numbers</summary><div id="expertStats"></div><canvas id="reliability" role="img" aria-label="Calibration chart for the unsafe-air alert"></canvas>
         <p class="note">Calibration of the alert: on the dashed line, “70%” happens 70% of the time.</p></details>
     </div>
     <div class="card"><h3>Limits</h3>
       <ul class="limits">
         <li>Air-quality values come from the CAMS atmospheric model (Copernicus), not from CPCB ground stations. Local readings can differ.</li>
         <li>No weather forecast is used, so sudden storms or dust events can be missed.</li>
-        <li>The site replays the most recent 4 months of data. It is not a live feed. Connecting it to live CPCB data is the next step.</li>
+        <li>The site updates daily with the most recent 4 months of data. It is not a minute-by-minute live feed. Connecting it to live CPCB data is the next step.</li>
         <li>It supports decisions; it does not replace official CPCB or IMD alerts.</li>
       </ul>
     </div>
@@ -309,7 +315,7 @@
         <li>Python, PyTorch and scikit-learn for training.</li>
         <li>Plain JavaScript and three.js for the browser app. No server needed.</li>
         <li>A parity test checks the browser gives the same numbers as Python.</li>
-        <li>Source and instructions: see README in the project folder.</li>
+        <li>Source code and instructions: <a href="https://github.com/Anvithareddy3031/airsense-india" target="_blank" rel="noopener">github.com/Anvithareddy3031/airsense-india</a></li>
       </ul>
     </div>
   </div>

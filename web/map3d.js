@@ -10,7 +10,7 @@ const LON0 = 82.75, LAT0 = 21.75;
 const toXZ = (lat, lon) => [(lon - LON0) * 0.93, -(lat - LAT0)];
 
 // Continuous PM2.5 colour scale through the CPCB band colours.
-const STOPS = [[0, '#1e9e5a'], [30, '#1e9e5a'], [60, '#8dc63f'], [90, '#f5c518'], [120, '#f28c28'], [250, '#e0393e'], [380, '#9b1b4f']]
+const STOPS = [[0, '#1e9e5a'], [30, '#1e9e5a'], [60, '#8dc63f'], [90, '#f5c518'], [120, '#f28c28'], [250, '#d32f2f'], [380, '#9b1b4f']]
   .map(([v, h]) => [v, new THREE.Color(h)]);
 export function scaleColor(v, out) {
   for (let k = 1; k < STOPS.length; k++) {

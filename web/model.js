@@ -150,7 +150,7 @@ export function explain(model, x, span = 24) {
 
 // India CPCB PM2.5 bands (24-hour values).
 export const BANDS = [
-  [30, 'Good', '#1e9e5a', '#fff'], [60, 'Satisfactory', '#8dc63f', '#12233d'], [90, 'Moderate', '#f5c518', '#12233d'],
-  [120, 'Poor', '#f28c28', '#12233d'], [250, 'Very poor', '#e0393e', '#fff'], [Infinity, 'Severe', '#9b1b4f', '#fff'],
+  [30, 'Good', '#1e9e5a', '#12233d'], [60, 'Satisfactory', '#8dc63f', '#12233d'], [90, 'Moderate', '#f5c518', '#12233d'],
+  [120, 'Poor', '#f28c28', '#12233d'], [250, 'Very poor', '#d32f2f', '#fff'], [Infinity, 'Severe', '#9b1b4f', '#fff'],
 ];
 export const band = (v) => BANDS.find((b) => v <= b[0]) || BANDS[5];

@@ -2,6 +2,7 @@
 import { features, predict, band, HORIZON } from './model.js';
 import { lineChart } from './charts.js';
 import { toast } from './fx.js';
+import { t as tr } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
 const LIMIT = 60;
@@ -42,7 +43,7 @@ export function initPages(ctx) {
   }
   const all = () => cities.map((_, i) => outlook(i));
   const bestText = (o) => (o.best ? `${hourName(replay.time(state.t + 1 + o.best.h))}–${hourName(replay.time(state.t + 3 + o.best.h)).replace(/^\w+ /, '')}` : '–');
-  const risk = (p) => (p >= 0.66 ? ['High', '#e0393e'] : p >= 0.33 ? ['Watch', '#e0a800'] : ['Low', '#1e9e5a']);
+  const risk = (p) => (p >= 0.66 ? ['High', '#d32f2f'] : p >= 0.33 ? ['Watch', '#e0a800'] : ['Low', '#1e9e5a']);
 
   // ---------------- snapshot (home + dashboard) ----------------
   function kpis(el) {
@@ -53,7 +54,7 @@ export function initPages(ctx) {
     const clean = rows.reduce((a, b) => (b.days[0] < a.days[0] ? b : a));
     el.innerHTML = [
       [`${nowOver}<small>/${rows.length}</small>`, 'cities above the safe limit (last 24 h)', '#f28c28', null],
-      [`${tomorrowOver}<small>/${rows.length}</small>`, 'expected above the limit in the next 24 h', '#e0393e', null],
+      [`${tomorrowOver}<small>/${rows.length}</small>`, 'expected above the limit in the next 24 h', '#d32f2f', null],
       [esc(top.name), `highest risk: ${Math.round(top.p * 100)}% chance of unsafe air`, band(top.days[0])[2], top.i],
       [esc(clean.name), `cleanest next 24 h: about ${Math.round(clean.days[0])}`, band(clean.days[0])[2], clean.i],
     ].map(([v, l, c, i]) => `<${i == null ? 'div' : `a href="#/forecast" data-city="${i}"`} class="card kpi" style="--c:${c}"><b>${v}</b><span>${l}</span></${i == null ? 'div' : 'a'}>`).join('');
@@ -178,7 +179,7 @@ export function initPages(ctx) {
     });
     $('cmpLegend').innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('');
     lineChart($('cmpChart'), {
-      series, height: 320, marker: 24, yTitle: 'Dust level (PM2.5)', refLine: { value: LIMIT, label: 'safe limit 60' },
+      series, height: 320, marker: 24, yTitle: tr('Dust level (PM2.5)'), refLine: { value: LIMIT, label: tr('safe limit 60') },
       xLabel: (i, long) => fmt(replay.time(state.t - 24 + i), long),
     });
   }
@@ -287,6 +288,7 @@ export function initPages(ctx) {
     ROUTES[page]();
   }
   addEventListener('hashchange', route);
+  addEventListener('langchange', () => { if (current) ROUTES[current](); });
 
   return {
     route,

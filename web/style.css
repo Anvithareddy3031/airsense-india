@@ -6,7 +6,7 @@
 }
 * { box-sizing:border-box; margin:0; padding:0; }
 html { scroll-behavior:smooth; }
-body { background:var(--bg); color:var(--ink); font:.9375rem/1.6 Inter, "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
+body { background:var(--bg); color:var(--ink); font:.9375rem/1.6 Inter, "Noto Sans Devanagari", "Noto Sans Telugu", "Nirmala UI", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing:antialiased; overflow-x:hidden; }
 a { color:var(--a); }
 h1 { font-size:clamp(1.9rem,3.6vw,2.8rem); line-height:1.15; letter-spacing:-.02em; font-weight:800; }
 h2 { font-size:clamp(1.35rem,2.4vw,1.85rem); line-height:1.25; letter-spacing:-.015em; font-weight:700; }
@@ -96,7 +96,7 @@ p.mini { color:var(--muted); font-size:.74rem; margin:0 0 8px; }
 .when small { color:var(--muted); font-size:.76rem; }
 #play { width:40px; height:40px; border-radius:50%; border:0; background:var(--accent); color:#fff; font-size:.9rem; }
 #play:hover { filter:brightness(1.08); }
-.scale-bar { height:8px; border-radius:2px; background:linear-gradient(90deg,#1e9e5a 0%,#1e9e5a 16.7%,#8dc63f 33.3%,#f5c518 50%,#f28c28 66.7%,#e0393e 83.3%,#9b1b4f 100%); }
+.scale-bar { height:8px; border-radius:2px; background:linear-gradient(90deg,#1e9e5a 0%,#1e9e5a 16.7%,#8dc63f 33.3%,#f5c518 50%,#f28c28 66.7%,#d32f2f 83.3%,#9b1b4f 100%); }
 .scale-ticks { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; }
 
 /* ---------- forms ---------- */
@@ -408,3 +408,18 @@ footer { background:var(--navy); color:#c9d6e8; padding:48px 20px 24px; margin-t
   #bulletin ul { padding-left:18px; }
   #bulletin .small { font-size:8.5pt; color:#444; }
 }
+
+/* language switch */
+.langs { display:inline-flex; gap:2px; margin-left:12px; }
+.langs button { background:none; border:1px solid transparent; color:inherit; font:inherit; font-size:.78rem; padding:1px 7px; border-radius:3px; cursor:pointer; opacity:.85; }
+.langs button:hover { opacity:1; border-color:rgba(255,255,255,.35); }
+.langs button[aria-pressed="true"] { background:#fff; color:var(--navy); opacity:1; font-weight:600; }
+html:lang(hi) body, html:lang(te) body { line-height:1.7; }
+@media (max-width:860px) { .topbar .tb-right #issued { display:none; } .langs { margin-left:0; } }
+
+/* share and install */
+.share-row { display:flex; justify-content:flex-end; margin:-6px 0 8px; }
+.btn.ghost { background:#fff; color:var(--b); border:1px solid var(--line); padding:7px 16px; font:600 .85rem Inter, sans-serif; border-radius:4px; cursor:pointer; }
+.btn.ghost:hover { border-color:var(--b); }
+.install-btn { margin-left:auto; margin-right:8px; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:4px; padding:5px 12px; font:600 .8rem Inter, sans-serif; cursor:pointer; }
+.install-btn:hover { background:rgba(255,255,255,.12); }

@@ -1,6 +1,7 @@
 import { loadModel, Replay, features, predict, explain, BANDS, band, HORIZON, MIN_T, parseTime } from './model.js';
-import { startEffects, countTo } from './fx.js';
+import { startEffects, countTo, toast } from './fx.js';
 import { initPages } from './pages.js';
+import { initI18n, t as tr, summaryHTML } from './i18n.js';
 import { lineChart, reliabilityChart, sparkline, calendar, tooltip } from './charts.js';
 
 const $ = (id) => document.getElementById(id);
@@ -48,6 +49,7 @@ async function get(path, type = 'json') {
 }
 
 async function main() {
+  initI18n();
   const [meta, modelJson, daily, terrain, bin] = await Promise.all([
     get('meta.json'), get('model.json'), get('daily.json'), get('terrain.json'), get('replay.bin', 'arrayBuffer'),
   ]);
@@ -176,14 +178,14 @@ async function main() {
     $('fcLegend').innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join('')
       + '<span><i style="background:rgba(47,111,181,.3);height:9px"></i>Likely range</span>';
     lineChart($('forecast'), {
-      series, height: 320, marker: past, yTitle: 'Dust level (PM2.5)',
+      series: series.map((s) => ({ ...s, name: tr(s.name) })), height: 320, marker: past, yTitle: tr('Dust level (PM2.5)'),
       band: { lo, hi, color: 'rgba(47,111,181,.16)' },
-      refLine: { value: 60, label: 'safe limit 60' },
+      refLine: { value: 60, label: tr('safe limit 60') },
       xLabel: (i, long) => fmt(replay.time(from + i), long),
     });
 
     const p = (alt || f).alert;
-    const color = p > 0.66 ? '#e0393e' : p > 0.33 ? '#f5c518' : '#1e9e5a';
+    const color = p > 0.66 ? '#d32f2f' : p > 0.33 ? '#f5c518' : '#1e9e5a';
     $('arc').style.strokeDashoffset = 264 * (1 - p);
     $('arc').style.stroke = $('arc').style.color = color;
     countTo($('pct'), Math.round(p * 100), 0, '%');
@@ -203,7 +205,7 @@ async function main() {
     const days = [0, 1, 2].map((d) => avg((alt || f).mid.slice(d * 24, d * 24 + 24)));
     const nowPm = value(city, t, 0);
     const b = band(days[0]);
-    const trend = days[2] > days[0] * 1.15 ? 'getting worse' : days[2] < days[0] * 0.85 ? 'getting better' : 'staying about the same';
+    const trend = days[2] > days[0] * 1.15 ? 'worse' : days[2] < days[0] * 0.85 ? 'better' : 'same';
     const series72 = (alt || f).mid;
     let best = null;
     for (let h = 0; h + 1 < HORIZON; h++) {
@@ -214,7 +216,7 @@ async function main() {
     }
     const cigs = days[0] / 22;
     $('summary').innerHTML = `<div class="big">${level(days[0], 68)}
-      <div><p>In <b>${info.name}</b>, the next 24 hours look <span class="chip" style="--c:${b[2]};--t:${b[3]}">${b[1].toLowerCase()}</span> (about ${Math.round(days[0])}, ${days[0] > 60 ? '<b class="warn">above</b>' : '<b class="ok">within</b>'} India's safe limit of 60). The air is ${trend}.</p>
+      <div><p>${summaryHTML({ city: info.name, chip: `<span class="chip" style="--c:${b[2]};--t:${b[3]}">${b[1].toLowerCase()}</span>`, val: Math.round(days[0]), above: days[0] > 60, trend })}</p>
       <p class="advice">${ADVICE[b[1]][1]}</p></div></div>
       <div class="days">${days.map((v, d) => `<div><small>${dayWord(d)}</small>${level(v, 34)}<b>${Math.round(v)}</b><small>${band(v)[1]}</small></div>`).join('')}</div>
       <div class="plan">
@@ -286,7 +288,7 @@ async function main() {
 
   // ---------- anomalies ----------
   $('cards').innerHTML = meta.anomalies.slice(0, 12).map((a, i) =>
-    `<button class="card" data-i="${i}"><b>${a.city}</b><small>${new Date(a.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</small><small>Unusually ${a.direction === 'high' ? 'much' : 'little'} ${a.what === 'PM2.5' ? 'fine dust' : a.what === 'PM10' ? 'coarse dust' : a.what === 'NO2' ? 'traffic fumes (NO₂)' : a.what === 'Ozone' ? 'ozone' : a.what === 'SO2' ? 'industrial smoke (SO₂)' : 'carbon monoxide'}</small><canvas></canvas><small>Worst hour: ${Math.round(Math.max(...a.pm25))} (${band(Math.max(...a.pm25))[1].toLowerCase()})</small></button>`).join('');
+    `<button class="card" data-i="${i}"><b>${a.city}</b><small>${new Date(a.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</small><small>Unusually ${a.direction === 'high' ? 'much' : 'little'} ${a.what === 'PM2.5' ? 'fine dust' : a.what === 'PM10' ? 'coarse dust' : a.what === 'NO2' ? 'traffic fumes (NO₂)' : a.what === 'Ozone' ? 'ozone' : a.what === 'SO2' ? 'industrial smoke (SO₂)' : 'carbon monoxide'}</small><canvas aria-hidden="true"></canvas><small>Worst hour: ${Math.round(Math.max(...a.pm25))} (${band(Math.max(...a.pm25))[1].toLowerCase()})</small></button>`).join('');
   function renderSparks() {
     $('cards').querySelectorAll('canvas').forEach((c, i) => {
       const a = meta.anomalies[i];
@@ -322,7 +324,7 @@ async function main() {
     pick.forEach((p) => { p.push(MODEL_NAME[p[0]]); });
     series.forEach((s, k) => { s.name = pick[k][2]; });
     $('curveLegend').innerHTML = pick.map(([, c, n]) => `<span><i style="background:${c}"></i>${n}</span>`).join('');
-    lineChart($('curve'), { series, height: 260, xLabel: (i, long) => (long ? `${i + 1} hours ahead` : `${i + 1}h`), yTitle: 'Average mistake' });
+    lineChart($('curve'), { series, height: 260, xLabel: (i, long) => (long ? `${i + 1} hours ahead` : `${i + 1}h`), yTitle: tr('Average mistake') });
     reliabilityChart($('reliability'), meta.alert.reliability);
   }
   const a = meta.alert;
@@ -393,7 +395,18 @@ async function main() {
 
   renderBoard();
   document.querySelector('details.expert').addEventListener('toggle', renderLabCharts);
+  const wanted = new URLSearchParams(location.search).get('city');
+  if (wanted) { const i = cities.findIndex((c) => c.name.toLowerCase() === wanted.toLowerCase()); if (i >= 0) state.city = i; }
   state.city = state.city < 0 ? 0 : state.city;
+  // share the selected city's forecast
+  $('shareBtn').onclick = async () => {
+    const c = cities[state.city].name;
+    const url = `${location.origin}${location.pathname}?city=${encodeURIComponent(c)}#/forecast`;
+    const text = $('summary').querySelector('p')?.textContent.trim() || `${c} air quality forecast`;
+    if (navigator.share) { try { await navigator.share({ title: `AirSense India: ${c}`, text, url }); } catch { /* cancelled */ } return; }
+    try { await navigator.clipboard.writeText(`${text}\n${url}`); toast(tr('Link copied')); }
+    catch { open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener'); }
+  };
   $('city').value = state.city;
   map?.select(state.city);
   renderNow();
@@ -411,3 +424,15 @@ main().catch((e) => {
   console.error(e);
   $('loadText').textContent = 'Could not load: ' + e.message + '. Run the pipeline, then serve the web folder over HTTP.';
 });
+
+// install as an app (phones and desktop Chrome/Edge) and work offline
+let installEvent = null;
+addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; document.getElementById('installBtn').hidden = false; });
+document.getElementById('installBtn').onclick = async () => {
+  if (!installEvent) return;
+  installEvent.prompt();
+  await installEvent.userChoice;
+  installEvent = null;
+  document.getElementById('installBtn').hidden = true;
+};
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
