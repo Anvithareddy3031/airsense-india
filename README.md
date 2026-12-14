@@ -21,6 +21,8 @@ A neural network trained on 1,038,960 city-hours of air-quality and weather data
 - **Explainable:** "why this forecast" bars and a what-if simulator for wind, rain, pollution and temperature.
 - **Browser-native ML:** the PyTorch models are exported and re-implemented in JavaScript; a parity test confirms identical results.
 - **Built for real use:** CPCB health bands, best time to go outside, city comparison, anomaly detection and city clustering.
+- **Updates itself:** a GitHub Actions job refreshes the data every morning at 07:00 IST; the live site reads it through the jsDelivr CDN.
+- **For everyone:** English, Hindi and Telugu; text-size buttons, screen-reader labels and checked contrast (GIGW); installable on phones, works offline, share links per city.
 
 > Research prototype. Air-quality values come from the CAMS atmospheric model (via Open-Meteo), not CPCB ground stations. It supports, and does not replace, official advisories.
 
@@ -76,7 +78,8 @@ Average error in µg/m³ (lower is better):
 
 - The air-quality data is the CAMS atmospheric model from Open-Meteo, not ground sensors. Street-level readings differ.
 - No weather forecast is fed in, so sudden storms or dust events are missed.
-- The app replays the last 120 days of the download. It is not a live feed.
+- The data refreshes once a day (last 120 days). It is not a minute-by-minute feed, and the models are not retrained daily.
+- Hindi and Telugu translations are machine-assisted and need review by native speakers.
 - Not for health or policy decisions.
 
 ## Run it
@@ -86,6 +89,7 @@ pip install numpy pandas scikit-learn torch
 python pipeline/fetch.py      # downloads about 110 MB, cached in data/raw
 python pipeline/train.py      # about 16 minutes on a laptop CPU
 node tests/parity.mjs         # browser vs Python check
+python pipeline/update.py     # refresh the latest 4 months without retraining (what the daily job runs)
 python -m http.server 5197 --directory web
 ```
 
@@ -98,6 +102,10 @@ Then open http://localhost:5197. The `web` folder is a static site, so it can be
 - `pipeline/train.py`: trains, scores and exports every model
 - `web/model.js`: the same features and networks in JavaScript
 - `web/map3d.js`: 3D terrain, city pillars and wind particles
+- `pipeline/update.py`: daily refresh of the site data (no retraining)
+- `.github/workflows/daily-update.yml`: runs the refresh at 07:00 IST and commits the new data
+- `web/i18n.js`: English, Hindi and Telugu
+- `web/sw.js`, `web/manifest.webmanifest`: install as an app, offline support
 - `web/app.js`, `web/charts.js`: the interface
 
 Data: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0), CAMS and ERA5.
