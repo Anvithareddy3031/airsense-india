@@ -42,17 +42,33 @@ const fmt = (d, long) => d.toLocaleString('en-IN', {
   ...(long ? { year: 'numeric' } : {}),
 }) + ':00';
 
-async function get(path, type = 'json') {
-  const r = await fetch('data/' + path);
+// The daily GitHub Action commits fresh data to the repository, so the live site reads it
+// from there; the copy shipped with the site is the fallback.
+const LIVE_DATA = 'https://raw.githubusercontent.com/Anvithareddy3031/airsense-india/main/web/data/';
+const useLive = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function get(path, type = 'json', base = 'data/') {
+  const r = await fetch(base + path, base === 'data/' ? {} : { cache: 'no-cache' });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r[type]();
+}
+// all files come from the same place, so they always belong to the same update
+async function loadAll(base) {
+  return Promise.all([get('meta.json', 'json', base), get('model.json', 'json', base), get('daily.json', 'json', base),
+    get('terrain.json', 'json', base), get('replay.bin', 'arrayBuffer', base)]);
 }
 
 async function main() {
   initI18n();
-  const [meta, modelJson, daily, terrain, bin] = await Promise.all([
-    get('meta.json'), get('model.json'), get('daily.json'), get('terrain.json'), get('replay.bin', 'arrayBuffer'),
-  ]);
+  let files;
+  if (useLive) {
+    try {
+      // pin to the newest commit so every file comes from the same daily update
+      const sha = await fetch('https://api.github.com/repos/Anvithareddy3031/airsense-india/commits/main', { headers: { Accept: 'application/vnd.github.sha' } })
+        .then((r) => (r.ok ? r.text() : 'main')).catch(() => 'main');
+      files = await loadAll(LIVE_DATA.replace('/main/', `/${/^[0-9a-f]{40}$/.test(sha) ? sha : 'main'}/`));
+    } catch { files = null; }
+  }
+  const [meta, modelJson, daily, terrain, bin] = files || await loadAll('data/');
   performance.mark('as-data');
   const model = loadModel(modelJson);
   const replay = new Replay(bin, meta);
