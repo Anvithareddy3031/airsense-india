@@ -44,17 +44,17 @@ const fmt = (d, long) => d.toLocaleString('en-IN', {
 
 // The daily GitHub Action commits fresh data to the repository, so the live site reads it
 // from there; the copy shipped with the site is the fallback.
-const LIVE_DATA = 'https://raw.githubusercontent.com/Anvithareddy3031/airsense-india/main/web/data/';
+const LIVE_DATA = (ref) => `https://cdn.jsdelivr.net/gh/Anvithareddy3031/airsense-india@${ref}/web/data/`;
 const useLive = !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-async function get(path, type = 'json', base = 'data/') {
-  const r = await fetch(base + path, base === 'data/' ? {} : { cache: 'no-cache' });
+async function get(path, type = 'json', base = 'data/', signal) {
+  const r = await fetch(base + path, { signal });
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r[type]();
 }
 // all files come from the same place, so they always belong to the same update
-async function loadAll(base) {
-  return Promise.all([get('meta.json', 'json', base), get('model.json', 'json', base), get('daily.json', 'json', base),
-    get('terrain.json', 'json', base), get('replay.bin', 'arrayBuffer', base)]);
+async function loadAll(base, signal) {
+  return Promise.all([get('meta.json', 'json', base, signal), get('model.json', 'json', base, signal), get('daily.json', 'json', base, signal),
+    get('terrain.json', 'json', base, signal), get('replay.bin', 'arrayBuffer', base, signal)]);
 }
 
 async function main() {
@@ -63,9 +63,13 @@ async function main() {
   if (useLive) {
     try {
       // pin to the newest commit so every file comes from the same daily update
-      const sha = await fetch('https://api.github.com/repos/Anvithareddy3031/airsense-india/commits/main', { headers: { Accept: 'application/vnd.github.sha' } })
-        .then((r) => (r.ok ? r.text() : 'main')).catch(() => 'main');
-      files = await loadAll(LIVE_DATA.replace('/main/', `/${/^[0-9a-f]{40}$/.test(sha) ? sha : 'main'}/`));
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 4000);    // GitHub slow or blocked: use the bundled copy
+      const sha = await fetch('https://api.github.com/repos/Anvithareddy3031/airsense-india/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, signal: stop.signal })
+        .then((r) => (r.ok ? r.text() : '')).catch(() => '');
+      clearTimeout(timer);
+      if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('no commit');
+      files = await loadAll(LIVE_DATA(sha));
     } catch { files = null; }
   }
   const [meta, modelJson, daily, terrain, bin] = files || await loadAll('data/');
