@@ -3,6 +3,7 @@ import { features, predict, band, HORIZON } from './model.js';
 import { lineChart } from './charts.js';
 import { toast } from './fx.js';
 import { t as tr } from './i18n.js';
+import { initLocate, initPlanner, initPoster, renderPlanner } from './tools.js';
 import { initListen, renderNationalRecord, renderPeople, renderRecord, stopListening } from './extras.js';
 
 const $ = (id) => document.getElementById(id);
@@ -135,6 +136,7 @@ export function initPages(ctx) {
     const high = rows.filter((o) => o.p >= 0.66);
     const watch = rows.filter((o) => o.p >= 0.33 && o.p < 0.66);
     const when = fmt(replay.time(state.t), true);
+    $('bulletin').className = '';
     $('bulletin').innerHTML = `
       <header><div><h1>AirSense India</h1><p>72-hour PM2.5 air-quality outlook · 30 cities</p></div><div class="issued">Issued ${when} IST<br>Bulletin ${stamp()}</div></header>
       <h2>Summary</h2>
@@ -217,6 +219,7 @@ export function initPages(ctx) {
     const i = state.city, o = outlook(i);
     stopListening();
     renderPeople(o.days[0]);
+    renderPlanner(o, state.t, replay, hourName);
     renderRecord(i, outlook, replay);
     $('hourly').innerHTML = o.f.mid.slice(0, 24).map((v, h) => {
       const d = replay.time(state.t + 1 + h), best = o.best && h >= o.best.h && h < o.best.h + 2;
@@ -292,6 +295,9 @@ export function initPages(ctx) {
     ROUTES[page]();
   }
   initListen();
+  initLocate(cities, ctx.setCity);
+  initPlanner();
+  initPoster({ state, outlook, replay, level, fmt, hourName });
   addEventListener('hashchange', route);
   addEventListener('langchange', () => { if (current) ROUTES[current](); });
 

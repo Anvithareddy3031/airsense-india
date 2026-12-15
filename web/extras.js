@@ -75,14 +75,15 @@ export async function renderNationalRecord(cities, outlook, replay) {
 
 // ---------------- advice by type of person ----------------
 // Three tiers on the next-24-hour average: up to 60, 61 to 120, above 120.
-const PEOPLE = [
+export const PEOPLE = [
   ['Children', 'Outdoor play and sports are fine.', 'Keep outdoor play short. Choose the cleanest hours.', 'Keep play and sports indoors.'],
   ['Older people', 'A normal walk outside is fine.', 'Take shorter, slower walks in the cleanest hours.', 'Stay indoors and keep windows shut.'],
   ['Asthma or heart trouble', 'Usually fine. Keep your medicine with you.', 'Avoid hard effort outside. Keep your medicine with you.', 'Stay indoors. See a doctor if breathing gets harder.'],
   ['Outdoor workers', 'Normal work is fine.', 'Take more breaks, and wear an N95 mask near traffic or dust.', 'Wear an N95 mask. Move heavy work to the cleanest hours.'],
 ];
+export const tierOf = (next24) => (next24 <= 60 ? 1 : next24 <= 120 ? 2 : 3);
 export function renderPeople(next24) {
-  const tier = next24 <= 60 ? 1 : next24 <= 120 ? 2 : 3;
+  const tier = tierOf(next24);
   $('people').innerHTML = PEOPLE.map((p) => `<div class="person" style="--c:${band(next24)[2]}"><b>${p[0]}</b><p>${p[tier]}</p></div>`).join('');
 }
 

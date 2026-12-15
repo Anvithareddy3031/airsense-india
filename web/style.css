@@ -436,3 +436,40 @@ html:lang(hi) body, html:lang(te) body { line-height:1.7; }
 @media (max-width:860px) { .people, .kpis.five { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 .kpi b.long { font-size:1.3rem; line-height:1.7; }
 @media (max-width:860px) { .kpi b.long { font-size:.95rem; } }
+
+/* location, planner, poster */
+.share-row { flex-wrap:wrap; align-items:center; }
+.near { margin:0 auto 0 0; font-size:.85rem; color:var(--muted); }
+.plan-in { display:flex; flex-wrap:wrap; gap:14px; margin-bottom:14px; }
+.plan-in select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); max-width:100%; }
+.plan-out { list-style:none; margin:0; padding:0; display:grid; gap:8px; }
+.plan-out li { display:flex; flex-wrap:wrap; gap:4px 14px; align-items:center; border:1px solid var(--line); border-left:5px solid var(--c); border-radius:8px; padding:10px 14px; }
+.plan-out li.best { background:var(--soft); border-color:var(--b); border-left-color:var(--c); }
+.plan-out span { color:var(--muted); font-size:.9rem; }
+.plan-out em { margin-left:auto; font-style:normal; font-weight:700; font-size:.8rem; color:var(--b); }
+@media print {
+  .poster, .poster * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  #bulletin.poster h1 { font-size:34pt; line-height:1.1; }
+  #bulletin.poster header p { font-size:13pt; }
+  #bulletin.poster h2 { font-size:16pt; margin:16px 0 6px; }
+  .poster .main { display:flex; gap:20px; align-items:center; border:2px solid #ccc; border-left:14px solid var(--c); border-radius:8px; padding:14px 18px; font-size:17pt; line-height:1.45; }
+  .poster .main > :first-child { flex:none; }
+  .poster .pdays { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+  .poster .pdays div { border:1px solid #ccc; border-top:10px solid var(--c); border-radius:8px; text-align:center; padding:8px; }
+  .poster .pdays b { display:block; font-size:28pt; line-height:1.2; }
+  .poster .pdays small, .poster .pdays span { font-size:12pt; }
+  .poster .when { font-size:18pt; }
+  .poster .pp { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; }
+  .poster .pp div { border:1px solid #ccc; border-radius:8px; padding:8px 12px; font-size:12.5pt; break-inside:avoid; }
+}
+@media print {
+  .poster .lv { text-align:center; } .poster .lv small { display:block; font-size:9.5pt; margin-top:4px; }
+  #bulletin.poster .main { font-size:20pt; padding:20px; }
+  #bulletin.poster .pdays { margin-top:16px; } #bulletin.poster .pdays div { padding:12px 8px; } #bulletin.poster .pdays b { font-size:36pt; }
+  #bulletin.poster h2 { font-size:19pt; margin:20px 0 8px; }
+  #bulletin.poster .when, #bulletin.poster .when b { font-size:22pt; }
+  #bulletin.poster .pp { gap:10px; } #bulletin.poster .pp div, #bulletin.poster .pp p { font-size:14.5pt; } #bulletin.poster .pp div { padding:10px 14px; }
+  #bulletin.poster .small { font-size:9.5pt; }
+}
+nav #installBtn { align-self:center; padding:6px 12px; white-space:nowrap; line-height:1.2; }
+@media (max-width:860px) { nav #installBtn { font-size:.72rem; } }

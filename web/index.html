@@ -157,10 +157,15 @@
     <input id="time2" type="range" step="1" aria-label="Forecast time">
     <p class="note">Tip: step back in time to test the AI. It only sees the past, so you can compare its forecast with what really happened.</p>
   </div>
-  <div class="share-row"><button id="listenBtn" class="btn ghost" type="button">Listen</button><button id="shareBtn" class="btn ghost" type="button">Share this forecast</button></div>
+  <div class="share-row"><p id="nearNote" class="near" role="status" hidden></p><button id="locateBtn" class="btn ghost" type="button" title="Your location stays on this device">Use my location</button><button id="listenBtn" class="btn ghost" type="button">Listen</button><button id="shareBtn" class="btn ghost" type="button">Share this forecast</button><button id="posterBtn" class="btn ghost" type="button">Print a poster</button></div>
   <div class="card summary" id="summary" aria-live="polite"></div>
   <div class="card"><h3>What should I do?</h3><div id="people" class="people"></div>
     <p class="note" style="margin:12px 0 0">General guidance for the next 24 hours. If you have a health condition, follow your doctor's advice.</p></div>
+  <div class="card planner"><h3>Plan my time outside</h3>
+    <p class="note">For a walk, sports, a school event or outdoor work: see the cleanest time on each day.</p>
+    <div class="plan-in"><label class="field"><small>How long?</small><select id="planHours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></label>
+      <label class="field"><small>When?</small><select id="planWhen"><option value="day">Daytime (6 am to 6 pm)</option><option value="morning">Morning (5 am to 10 am)</option><option value="evening">Evening (4 pm to 9 pm)</option></select></label></div>
+    <ul id="planOut" class="plan-out" aria-live="polite"></ul><p class="note" id="planNote" style="margin:12px 0 0"></p></div>
   <div class="card hourly"><h3>Hourly forecast <small>next 24 hours</small></h3><div id="hourly" class="hours"></div></div>
   <div class="grid two">
     <div class="card"><h3>Pollutants <small>last 48 hours</small></h3><div id="pollutants" class="prows"></div></div>
