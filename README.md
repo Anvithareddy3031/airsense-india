@@ -16,13 +16,13 @@ A neural network trained on 1,038,960 city-hours of air-quality and weather data
 
 ### Highlights
 
-- **Best at 1–3 days ahead** of six methods tested on a full unseen year (average error 10.9 µg/m³ at 24 h, against 12.0 for "stays the same").
+- **Best at 1–3 days ahead** of six methods tested on a full unseen year (average error 10.9 µg/m³ at 24 h, against 11.9 for "stays the same").
 - **Honest uncertainty:** conformal calibration of the forecast range, and a calibrated spike alert (AUC 0.975).
 - **Explainable:** "why this forecast" bars and a what-if simulator for wind, rain, pollution and temperature.
 - **Browser-native ML:** the PyTorch models are exported and re-implemented in JavaScript; a parity test confirms identical results.
 - **Built for real use:** CPCB health bands, best time to go outside, city comparison, anomaly detection and city clustering.
-- **Updates itself:** a GitHub Actions job refreshes the data every morning at 07:00 IST; the live site reads it through the jsDelivr CDN.
-- **For everyone:** English, Hindi and Telugu; text-size buttons, screen-reader labels and checked contrast (GIGW); installable on phones, works offline, share links per city.
+- **Updates itself:** a GitHub Actions job refreshes the data daily (three scheduled tries: 06:47, 10:13 and 16:43 IST, because GitHub can skip a run); the live site reads it through the jsDelivr CDN.
+- **For everyone:** English, Hindi and Telugu; text-size buttons, screen-reader labels and checked contrast (GIGW); installable on phones, works offline after the first visit, share links per city.
 
 > Research prototype. Air-quality values come from the CAMS atmospheric model (via Open-Meteo), not CPCB ground stations. It supports, and does not replace, official advisories.
 
@@ -103,7 +103,7 @@ Then open http://localhost:5197. The `web` folder is a static site, so it can be
 - `web/model.js`: the same features and networks in JavaScript
 - `web/map3d.js`: 3D terrain, city pillars and wind particles
 - `pipeline/update.py`: daily refresh of the site data (no retraining)
-- `.github/workflows/daily-update.yml`: runs the refresh at 07:00 IST and commits the new data
+- `.github/workflows/daily-update.yml`: runs the refresh daily and commits the new data
 - `web/i18n.js`: English, Hindi and Telugu
 - `web/sw.js`, `web/manifest.webmanifest`: install as an app, offline support
 - `web/app.js`, `web/charts.js`: the interface
