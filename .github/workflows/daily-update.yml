@@ -51,6 +51,7 @@ jobs:
             echo "No new data today."
           else
             git commit -m "Daily data update $(date -u +%Y-%m-%d)"
+            git pull --rebase      # in case the site was edited while this ran
             git push
             # ask the file service for the new files once, so the first visitor does not wait
             for f in meta.json daily.json recent.bin; do
