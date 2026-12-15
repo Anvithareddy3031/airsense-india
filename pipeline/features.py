@@ -1,4 +1,5 @@
 """Feature engineering. web/model.js mirrors this file; tests/parity.mjs checks they agree."""
+import gzip
 import json
 from pathlib import Path
 
@@ -106,4 +107,5 @@ def save_web_replay(arr, path):
     q = np.round(arr * np.array(WEB_SCALE, dtype=np.float64))
     if np.abs(q).max() > 16000:
         raise ValueError("value too large for the compact format")
-    np.diff(q, axis=1, prepend=0).transpose(2, 0, 1).astype("<i2").tofile(path)
+    raw = np.diff(q, axis=1, prepend=0).transpose(2, 0, 1).astype("<i2").tobytes()
+    Path(path).write_bytes(gzip.compress(raw, 9, mtime=0))   # the browser unpacks it

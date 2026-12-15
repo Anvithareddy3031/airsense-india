@@ -1,14 +1,14 @@
 // Checks the browser code reproduces the Python features and predictions.
 // Run: node tests/parity.mjs
 import { readFileSync } from 'node:fs';
-import { loadModel, Replay, features, quantiles, alertProbability } from '../web/model.js';
+import { loadModel, Replay, unpack, features, quantiles, alertProbability } from '../web/model.js';
 
 const read = (p) => readFileSync(new URL(p, import.meta.url));
 const json = (p) => JSON.parse(read(p));
 const meta = json('../web/data/meta.json');
 const model = loadModel(json('../web/data/model.json'));
 const bin = read('../web/data/recent.bin');
-const replay = new Replay(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength), meta);
+const replay = new Replay(await unpack(bin), meta);
 
 let worst = { features: 0, quantiles: 0, alert: 0 };
 for (const f of json('./fixtures.json')) {

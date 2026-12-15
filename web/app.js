@@ -1,4 +1,4 @@
-import { loadModel, Replay, features, predict, explain, BANDS, band, HORIZON, MIN_T, parseTime } from './model.js';
+import { loadModel, Replay, unpack, features, predict, explain, BANDS, band, HORIZON, MIN_T, parseTime } from './model.js';
 import { startEffects, countTo, toast } from './fx.js';
 import { initPages } from './pages.js';
 import { initI18n, t as tr, summaryHTML } from './i18n.js';
@@ -83,7 +83,7 @@ async function main() {
   const [modelJson, terrain] = await fixed;
   performance.mark('as-data');
   const model = loadModel(modelJson);
-  const replay = new Replay(bin, meta);
+  const replay = new Replay(await unpack(bin), meta);
   const cities = meta.cities;
   const last = replay.hours - 1;
   const state = { city: cities.findIndex((c) => c.name === 'Delhi'), t: last, playing: null, hz: 24 };

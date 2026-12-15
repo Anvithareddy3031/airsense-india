@@ -37,6 +37,13 @@ function run(layers, x) {
 // Timestamps are naive IST; parse as UTC so the clock fields are never shifted.
 export const parseTime = (iso) => Date.parse(iso.length === 19 ? iso + 'Z' : iso);
 
+// the daily file is gzip-compressed, whatever the server does
+export function unpack(buffer) {
+  const b = new Uint8Array(buffer);
+  if (b[0] !== 0x1f || b[1] !== 0x8b) return buffer;
+  return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+
 export class Replay {
   constructor(buffer, meta) {
     this.hours = meta.replay.hours;
