@@ -81,7 +81,7 @@ Average error in µg/m³ (lower is better):
 
 - The air-quality data is the CAMS atmospheric model from Open-Meteo, not ground sensors. Street-level readings differ.
 - No weather forecast is fed in, so sudden storms or dust events are missed.
-- The data refreshes once a day (last 120 days). It is not a minute-by-minute feed, and the models are not retrained daily.
+- The data refreshes once a day (last 60 days). It is not a minute-by-minute feed, and the models are not retrained daily.
 - Hindi and Telugu translations are machine-assisted and need review by native speakers.
 - Not for health or policy decisions.
 
@@ -92,7 +92,7 @@ pip install numpy pandas scikit-learn torch
 python pipeline/fetch.py      # downloads about 110 MB, cached in data/raw
 python pipeline/train.py      # about 16 minutes on a laptop CPU
 node tests/parity.mjs         # browser vs Python check
-python pipeline/update.py     # refresh the latest 4 months without retraining (what the daily job runs)
+python pipeline/update.py     # refresh the latest 2 months without retraining (what the daily job runs)
 python -m http.server 5197 --directory web
 ```
 

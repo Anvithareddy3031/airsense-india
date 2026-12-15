@@ -7,7 +7,7 @@ const read = (p) => readFileSync(new URL(p, import.meta.url));
 const json = (p) => JSON.parse(read(p));
 const meta = json('../web/data/meta.json');
 const model = loadModel(json('../web/data/model.json'));
-const bin = read('../web/data/replay.bin');
+const bin = read('../web/data/recent.bin');
 const replay = new Replay(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength), meta);
 
 let worst = { features: 0, quantiles: 0, alert: 0 };
@@ -21,6 +21,7 @@ for (const f of json('./fixtures.json')) {
   worst.alert = Math.max(worst.alert, Math.abs(alertProbability(model, z) - f.alert));
 }
 console.log('largest difference', worst);
-const ok = worst.features < 2e-3 && worst.quantiles < 2e-3 && worst.alert < 2e-3;
+// wind is stored to two decimals, so an input may differ by up to 0.005 km/h; predictions stay strict
+const ok = worst.features < 6e-3 && worst.quantiles < 2e-3 && worst.alert < 2e-3;
 console.log(ok ? 'PASS' : 'FAIL');
 process.exit(ok ? 0 : 1);

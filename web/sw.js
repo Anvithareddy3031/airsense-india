@@ -1,5 +1,5 @@
 // Offline support: the newest copy is fetched when online; the saved copy is used when offline.
-const CACHE = 'airsense-v2';
+const CACHE = 'airsense-v3';
 const KEEP = /fonts\.g|cdn\.jsdelivr\.net|unpkg\.com/;
 const DATA = /airsense-india@([0-9a-f]{40})\//;
 
@@ -11,7 +11,7 @@ async function save(req, res) {
   const cache = await caches.open(CACHE);
   await cache.put(req, res);
   const ref = (req.url.match(DATA) || [])[1];
-  if (!ref || !req.url.endsWith('replay.bin')) return;
+  if (!ref || !req.url.endsWith('recent.bin')) return;
   // a newer day's data has arrived: drop the older days
   for (const k of await cache.keys()) {
     const old = (k.url.match(DATA) || [])[1];

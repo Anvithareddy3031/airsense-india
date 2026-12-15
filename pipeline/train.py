@@ -12,7 +12,7 @@ from sklearn.decomposition import PCA
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
-from features import (CHANNELS, GROUPS, HISTORY, HORIZON, build_features, build_targets,
+from features import (save_web_replay, CHANNELS, GROUPS, HISTORY, HORIZON, build_features, build_targets,
                       load_all, rolling_mean)
 from fetch import RAW, ROOT
 
@@ -337,7 +337,7 @@ def main():
     for _, _, _, times, data in cities:
         stop = times.get_loc(end) + 1
         replay.append(data[stop - n:stop])
-    np.stack(replay).astype("<f4").tofile(WEB / "replay.bin")
+    save_web_replay(np.stack(replay), WEB / "recent.bin")
     start = end - pd.Timedelta(hours=n - 1)
 
     model = {"mean": rounded(mean, 7), "std": rounded(std, 7), "forecast": export_layers(net),

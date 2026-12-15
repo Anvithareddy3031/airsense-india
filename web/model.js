@@ -1,6 +1,7 @@
 // Browser inference. Mirrors pipeline/features.py and the heads in pipeline/train.py.
 export const CH = ['pm25', 'pm10', 'no2', 'o3', 'so2', 'co', 'temp', 'rh', 'u', 'v', 'pres', 'rain'];
 export const HORIZON = 72;
+const WEB_SCALE = [10, 10, 10, 10, 10, 1, 10, 1, 100, 100, 10, 10];   // same as pipeline/features.py
 export const MIN_T = 167; // first replay hour with a full week of history
 
 const C = Object.fromEntries(CH.map((n, i) => [n, i]));
@@ -38,10 +39,19 @@ export const parseTime = (iso) => Date.parse(iso.length === 19 ? iso + 'Z' : iso
 
 export class Replay {
   constructor(buffer, meta) {
-    this.data = new Float32Array(buffer);
     this.hours = meta.replay.hours;
     this.start = parseTime(meta.replay.start);
     this.stride = CH.length;
+    // the file holds whole-number hourly changes, channel by channel (see pipeline/features.py)
+    const d = new Int16Array(buffer), n = this.hours, cities = meta.cities.length;
+    if (d.length !== n * cities * this.stride) throw new Error('data file has the wrong size');
+    this.data = new Float32Array(d.length);
+    let k = 0;
+    for (let ch = 0; ch < this.stride; ch++) {
+      for (let c = 0; c < cities; c++) {
+        for (let t = 0, sum = 0; t < n; t++) this.data[(c * n + t) * this.stride + ch] = (sum += d[k++]) / WEB_SCALE[ch];
+      }
+    }
   }
   get(city, t, ch) { return this.data[(city * this.hours + t) * this.stride + ch]; }
   time(t) { return new Date(this.start + t * HOUR); }

@@ -51,15 +51,16 @@ async function get(path, type = 'json', base = 'data/', signal) {
   if (!r.ok) throw new Error(`${path}: ${r.status}`);
   return r[type]();
 }
-// all files come from the same place, so they always belong to the same update
-async function loadAll(base, signal) {
-  return Promise.all([get('meta.json', 'json', base, signal), get('model.json', 'json', base, signal), get('daily.json', 'json', base, signal),
-    get('terrain.json', 'json', base, signal), get('replay.bin', 'arrayBuffer', base, signal)]);
+// the files that change each day come from one place, so they always belong to the same update
+async function loadDaily(base, signal) {
+  return Promise.all([get('meta.json', 'json', base, signal), get('daily.json', 'json', base, signal), get('recent.bin', 'arrayBuffer', base, signal)]);
 }
 
 async function main() {
   initI18n();
   let files;
+  const fixed = Promise.all([get('model.json'), get('terrain.json')]);   // these only change when the site is published
+  fixed.catch(() => {});
   if (useLive) {
     try {
       // pin to the newest commit so every file comes from the same daily update
@@ -71,11 +72,15 @@ async function main() {
       // offline: use the commit this device loaded last time (kept by the service worker)
       const ref = /^[0-9a-f]{40}$/.test(sha) ? sha : localStorage.getItem('as-commit');
       if (!ref) throw new Error('no commit');
-      files = await loadAll(LIVE_DATA(ref));
+      const slow = new AbortController();
+      const limit = setTimeout(() => slow.abort(), 30000);   // too slow: use the copy published with the site
+      files = await loadDaily(LIVE_DATA(ref), slow.signal);
+      clearTimeout(limit);
       localStorage.setItem('as-commit', ref);
     } catch { files = null; }
   }
-  const [meta, modelJson, daily, terrain, bin] = files || await loadAll('data/');
+  const [meta, daily, bin] = files || await loadDaily('data/');
+  const [modelJson, terrain] = await fixed;
   performance.mark('as-data');
   const model = loadModel(modelJson);
   const replay = new Replay(bin, meta);
@@ -104,13 +109,20 @@ async function main() {
   $('city').onchange = (e) => setCity(+e.target.value);
 
   // ---------- map (the rest of the page still works if WebGL or the CDN is unavailable) ----------
+  // It is large, so it loads after the forecasts are on screen.
   let map = null;
-  try {
-    const { createMap } = await import('./map3d.js');
-    map = createMap($('scene'), $('labels'), terrain, cities, (i) => { setCity(i); location.hash = '#/forecast'; });
-    performance.mark('as-map');
-  } catch (e) {
-    console.warn('3D map unavailable:', e.message);
+  async function startMap() {
+    try {
+      const { createMap } = await import('./map3d.js');
+      map = createMap($('scene'), $('labels'), terrain, cities, (i) => { setCity(i); location.hash = '#/forecast'; });
+      map.setLayer(document.querySelector('.layers [data-layer].on').dataset.layer);
+      map.setWind($('windToggle').checked);
+      map.select(state.city);
+      renderNow();
+      performance.mark('as-map');
+    } catch (e) {
+      console.warn('3D map unavailable:', e.message);
+    }
   }
 
   document.querySelectorAll('.layers [data-layer]').forEach((b) => {
@@ -431,7 +443,6 @@ async function main() {
     catch { open(`https://wa.me/?text=${encodeURIComponent(text + ' ' + url)}`, '_blank', 'noopener'); }
   };
   $('city').value = state.city;
-  map?.select(state.city);
   renderNow();
   pages = initPages({
     meta, model, replay, cities, state, level, ADVICE, fmt, hourName, setCity, setTime,
@@ -441,6 +452,7 @@ async function main() {
   performance.mark('as-ready');
   $('loader').classList.add('done');
   startEffects();
+  startMap();
 }
 
 main().catch((e) => {

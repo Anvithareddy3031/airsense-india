@@ -79,7 +79,7 @@
   </div>
 </div>
 <div class="wrap">
-<div class="panel-head"><h2>Live map</h2><p>Pillar height and colour show PM2.5. The shading between cities is estimated from the nearest cities. Select a city, or press ▶ to replay the last 4 months.</p></div>
+<div class="panel-head"><h2>Live map</h2><p>Pillar height and colour show PM2.5. The shading between cities is estimated from the nearest cities. Select a city, or press ▶ to replay the last 2 months.</p></div>
 <div id="map">
   <canvas id="scene" role="img" aria-label="3D map of India showing PM2.5 at 30 cities"></canvas>
   <div id="labels"></div>
@@ -95,7 +95,7 @@
     <label class="switch"><input type="checkbox" id="windToggle" checked><span></span>Wind</label>
   </div>
   <div class="timeline glass">
-    <button id="play" aria-label="Play the last 4 months">▶</button>
+    <button id="play" aria-label="Play the last 2 months">▶</button>
     <div class="when"><b id="clock">–</b><small id="natAvg"></small></div>
     <input id="time" type="range" step="1" aria-label="Pick a date and time">
     <div class="scale"><div class="scale-bar"></div><div class="scale-ticks"><span>0</span><span>30</span><span>60</span><span>90</span><span>120</span><span>250</span><span>µg/m³</span></div></div>
@@ -313,7 +313,7 @@
       <ul class="limits">
         <li>Air-quality values come from the CAMS atmospheric model (Copernicus), not from CPCB ground stations. Local readings can differ.</li>
         <li>No weather forecast is used, so sudden storms or dust events can be missed.</li>
-        <li>The site updates daily with the most recent 4 months of data. It is not a minute-by-minute live feed. Connecting it to live CPCB data is the next step.</li>
+        <li>The site updates daily with the most recent 2 months of data. It is not a minute-by-minute live feed. Connecting it to live CPCB data is the next step.</li>
         <li>It supports decisions; it does not replace official CPCB or IMD alerts.</li>
       </ul>
     </div>

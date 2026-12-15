@@ -93,3 +93,17 @@ def build_targets(data, idx):
 def load_all():
     return [(name, lat, lon, *load_city(name)) for name, lat, lon in CITIES
             if (RAW / f"aq_{name}.json").exists() and (RAW / f"wx_{name}.json").exists()]
+
+
+# ---- compact file for the website ----
+# Each channel is stored as whole numbers (value x scale), as the change from the hour
+# before, channel by channel. This is about a quarter of the download size of raw floats.
+WEB_SCALE = [10, 10, 10, 10, 10, 1, 10, 1, 100, 100, 10, 10]
+
+
+def save_web_replay(arr, path):
+    """arr: cities x hours x channels."""
+    q = np.round(arr * np.array(WEB_SCALE, dtype=np.float64))
+    if np.abs(q).max() > 16000:
+        raise ValueError("value too large for the compact format")
+    np.diff(q, axis=1, prepend=0).transpose(2, 0, 1).astype("<i2").tofile(path)

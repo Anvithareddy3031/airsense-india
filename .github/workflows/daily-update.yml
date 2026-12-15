@@ -52,4 +52,8 @@ jobs:
           else
             git commit -m "Daily data update $(date -u +%Y-%m-%d)"
             git push
+            # ask the file service for the new files once, so the first visitor does not wait
+            for f in meta.json daily.json recent.bin; do
+              curl -sf --compressed --retry 3 --max-time 120 -o /dev/null "https://cdn.jsdelivr.net/gh/${{ github.repository }}@$(git rev-parse HEAD)/web/data/$f" || echo "could not warm $f"
+            done
           fi

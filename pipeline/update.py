@@ -1,6 +1,6 @@
-"""Daily refresh: download the most recent ~4 months and rebuild what the site replays.
+"""Daily refresh: download the most recent ~2 months and rebuild what the site replays.
 
-The trained models are not changed; only web/data/replay.bin, daily.json, meta.json and
+The trained models are not changed; only web/data/recent.bin, daily.json, meta.json and
 the parity fixtures are rewritten. If any city fails to download, nothing is written.
 Needs only numpy and pandas. Run: python pipeline/update.py
 """
@@ -13,12 +13,12 @@ import numpy as np
 import pandas as pd
 
 import features
-from features import CHANNELS, build_features, load_city
+from features import CHANNELS, build_features, load_city, save_web_replay
 from fetch import AQ_VARS, CITIES, ROOT, WX_VARS, get_json
 
 WEB = ROOT / "web" / "data"
 RECENT = ROOT / "data" / "recent"
-REPLAY_DAYS = 120
+REPLAY_DAYS = 60
 PAD_DAYS = 9          # extra history so the first replay hours have a full week behind them
 
 
@@ -75,7 +75,7 @@ def main():
     end = min(t[-1] for t, _ in loaded.values())
     n = REPLAY_DAYS * 24
     old_end = pd.Timestamp(meta["replay"]["start"]) + pd.Timedelta(hours=meta["replay"]["hours"] - 1)
-    if end <= old_end:
+    if end <= old_end and (WEB / "recent.bin").exists():
         print(f"no newer data (latest {end}, site has {old_end}); nothing written")
         return
 
@@ -112,12 +112,13 @@ def main():
 
     start = end - pd.Timedelta(hours=n - 1)
     meta["replay"]["start"] = start.isoformat()
+    meta["replay"]["hours"] = n
     meta["updated"] = now.isoformat()
 
     # parity fixtures for the new window (numpy forward pass of the exported networks)
     mean, std = np.array(model["mean"]), np.array(model["std"])
     fixtures = []
-    for ci, at in ((3, 500), (0, 1500), (len(names) - 1, n - 1)):
+    for ci, at in ((3, 200), (0, 800), (len(names) - 1, n - 1)):
         times, data = loaded[names[ci]]
         c = meta["cities"][ci]
         i = times.get_loc(end) + 1 - n + at
@@ -129,7 +130,7 @@ def main():
         fixtures.append({"city": ci, "t": at, "features": np.round(x[0], 6).tolist(),
                          "q": np.round(q, 6).tolist(), "alert": float(pa)})
 
-    arr.tofile(WEB / "replay.bin")
+    save_web_replay(arr, WEB / "recent.bin")
     (WEB / "daily.json").write_text(json.dumps(daily))
     (WEB / "meta.json").write_text(json.dumps(meta))
     (ROOT / "tests" / "fixtures.json").write_text(json.dumps(fixtures))
