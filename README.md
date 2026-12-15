@@ -19,7 +19,7 @@ A neural network trained on 1,038,960 city-hours of air-quality and weather data
 - **Best at 1–3 days ahead** of six methods tested on a full unseen year (average error 10.9 µg/m³ at 24 h, against 11.9 for "stays the same").
 - **Honest uncertainty:** conformal calibration of the forecast range, and a calibrated spike alert (AUC 0.975).
 - **Explainable:** "why this forecast" bars and a what-if simulator for wind, rain, pollution and temperature.
-- **Browser-native ML:** the PyTorch models are exported and re-implemented in JavaScript; a parity test confirms identical results.
+- **Browser-native ML:** the PyTorch models are exported and re-implemented in JavaScript; a parity test confirms matching forecasts.
 - **Built for real use:** CPCB health bands, best time to go outside, city comparison, anomaly detection and city clustering.
 - **Updates itself:** a GitHub Actions job refreshes the data daily (three scheduled tries: 06:47, 10:13 and 16:43 IST, because GitHub can skip a run); the live site reads it through the jsDelivr CDN.
 - **Shows its own track record:** each city page compares the last 30 daily forecasts with what followed, next to a "same as today" guess; the dashboard counts warnings, misses and false alarms across all cities.
@@ -58,7 +58,7 @@ A neural network trained on 1,038,960 city-hours of air-quality and weather data
 - Time-based split: train before 1 Sep 2025, tune Sep–Nov 2025, test from 1 Dec 2025 onward. Nothing is shuffled across time.
 - Errors are in real µg/m³, not log units.
 - The leaderboard in the app shows every model. The deployed network is not always the best at every horizon. It was picked because it runs in the browser and gives ranges and explanations.
-- A parity test checks that the browser's JavaScript gives the same numbers as Python (largest difference about 1e-6: PASS).
+- A parity test checks that the browser's JavaScript gives the same numbers as Python (forecasts agree to within 0.0001: PASS).
 
 ### Results on the test year (30 cities, 1,038,960 city-hours, 54,000 test samples)
 

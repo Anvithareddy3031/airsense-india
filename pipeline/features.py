@@ -109,3 +109,9 @@ def save_web_replay(arr, path):
         raise ValueError("value too large for the compact format")
     raw = np.diff(q, axis=1, prepend=0).transpose(2, 0, 1).astype("<i2").tobytes()
     Path(path).write_bytes(gzip.compress(raw, 9, mtime=0))   # the browser unpacks it
+
+
+def load_web_replay(path, cities, hours):
+    raw = np.frombuffer(gzip.decompress(Path(path).read_bytes()), "<i2").astype(np.float64)
+    q = raw.reshape(len(WEB_SCALE), cities, hours).cumsum(axis=2).transpose(1, 2, 0)
+    return q / np.array(WEB_SCALE, dtype=np.float64)

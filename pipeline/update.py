@@ -1,4 +1,4 @@
-"""Daily refresh: download the most recent ~2 months and rebuild what the site replays.
+"""Daily refresh: download the newest days and add them to the ~2 months the site replays.
 
 The trained models are not changed; only web/data/recent.bin, daily.json, meta.json and
 the parity fixtures are rewritten. If any city fails to download, nothing is written.
@@ -13,18 +13,18 @@ import numpy as np
 import pandas as pd
 
 import features
-from features import CHANNELS, build_features, load_city, save_web_replay
+from features import CHANNELS, build_features, load_city, load_web_replay, save_web_replay
 from fetch import AQ_VARS, CITIES, ROOT, WX_VARS, get_json
 
 WEB = ROOT / "web" / "data"
 RECENT = ROOT / "data" / "recent"
 REPLAY_DAYS = 60
-PAD_DAYS = 9          # extra history so the first replay hours have a full week behind them
+OVERLAP_DAYS = 7      # recent days fetched again each time, because late values get revised
 
 
-def fetch_recent(now):
+def fetch_recent(now, days):
     """Download hourly air quality and weather up to `now` (IST) for every city."""
-    start = (now - pd.Timedelta(days=REPLAY_DAYS + PAD_DAYS)).date()
+    start = (now - pd.Timedelta(days=days)).date()
     stamp = now.strftime("%Y-%m-%dT%H:%M")
     RECENT.mkdir(parents=True, exist_ok=True)
     for name, lat, lon in CITIES:
@@ -67,26 +67,37 @@ def main():
     meta = json.loads((WEB / "meta.json").read_text())
     model = json.loads((WEB / "model.json").read_text())
     now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None).floor("h")
-    fetch_recent(now)
+    n = REPLAY_DAYS * 24
+    old_end = pd.Timestamp(meta["replay"]["start"]) + pd.Timedelta(hours=meta["replay"]["hours"] - 1)
+    # Fetch only what is missing plus a short overlap: the free weather service limits downloads.
+    old = None
+    days = REPLAY_DAYS + 1
+    if (WEB / "recent.bin").exists() and meta["replay"]["hours"] == n:
+        old = load_web_replay(WEB / "recent.bin", len(meta["cities"]), n)
+        days = min(days, (now.normalize() - old_end.normalize()).days + OVERLAP_DAYS)
+    fetch_recent(now, days)
 
     features.RAW = RECENT              # load_city reads from features.RAW
     names = [c["name"] for c in meta["cities"]]
     loaded = {n: load_city(n) for n in names}
     end = min(t[-1] for t, _ in loaded.values())
-    n = REPLAY_DAYS * 24
-    old_end = pd.Timestamp(meta["replay"]["start"]) + pd.Timedelta(hours=meta["replay"]["hours"] - 1)
     if end <= old_end and (WEB / "recent.bin").exists():
         print(f"no newer data (latest {end}, site has {old_end}); nothing written")
         return
 
+    window = pd.date_range(end - pd.Timedelta(hours=n - 1), end, freq="h")
+    old_times = pd.date_range(meta["replay"]["start"], periods=meta["replay"]["hours"], freq="h")
     replay = []
-    for name in names:
+    for k, name in enumerate(names):
         times, data = loaded[name]
-        stop = times.get_loc(end) + 1
-        if stop < n + 1 or np.isnan(data[stop - n:stop]).any():
+        merged = pd.DataFrame(data, index=times).loc[:end]
+        if old is not None:
+            merged = merged.combine_first(pd.DataFrame(old[k], index=old_times))
+        merged = merged.reindex(window)
+        if merged.isna().any().any():
             sys.exit(f"{name}: not enough clean recent data; nothing written")
-        replay.append(data[stop - n:stop])
-    arr = np.stack(replay).astype("<f4")
+        replay.append(merged.to_numpy())
+    arr = np.stack(replay)
     if not np.isfinite(arr).all() or arr[..., 0].max() > 2000:
         sys.exit("values out of range; nothing written")
 
@@ -119,10 +130,8 @@ def main():
     mean, std = np.array(model["mean"]), np.array(model["std"])
     fixtures = []
     for ci, at in ((3, 200), (0, 800), (len(names) - 1, n - 1)):
-        times, data = loaded[names[ci]]
         c = meta["cities"][ci]
-        i = times.get_loc(end) + 1 - n + at
-        x = build_features(times, data, np.array([i]), c["lat"], c["lon"], c["mean_lp"])
+        x = build_features(window, arr[ci], np.array([at]), c["lat"], c["lon"], c["mean_lp"])
         z = (x - mean) / std
         out = run(model["forecast"], z)[0].reshape(-1, 3)
         q = np.stack([out[:, 1] - softplus(out[:, 0]), out[:, 1], out[:, 1] + softplus(out[:, 2])], 1)

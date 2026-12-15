@@ -16,7 +16,7 @@ permissions:
 
 concurrency:
   group: daily-update
-  cancel-in-progress: false
+  cancel-in-progress: true    # a new run replaces one that is stuck waiting
 
 jobs:
   update:
@@ -24,6 +24,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
