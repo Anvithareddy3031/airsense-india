@@ -3,6 +3,7 @@ import { features, predict, band, HORIZON } from './model.js';
 import { lineChart } from './charts.js';
 import { toast } from './fx.js';
 import { t as tr } from './i18n.js';
+import { initListen, renderNationalRecord, renderPeople, renderRecord, stopListening } from './extras.js';
 
 const $ = (id) => document.getElementById(id);
 const LIMIT = 60;
@@ -57,7 +58,7 @@ export function initPages(ctx) {
       [`${tomorrowOver}<small>/${rows.length}</small>`, 'expected above the limit in the next 24 h', '#d32f2f', null],
       [esc(top.name), `highest risk: ${Math.round(top.p * 100)}% chance of unsafe air`, band(top.days[0])[2], top.i],
       [esc(clean.name), `cleanest next 24 h: about ${Math.round(clean.days[0])}`, band(clean.days[0])[2], clean.i],
-    ].map(([v, l, c, i]) => `<${i == null ? 'div' : `a href="#/forecast" data-city="${i}"`} class="card kpi" style="--c:${c}"><b>${v}</b><span>${l}</span></${i == null ? 'div' : 'a'}>`).join('');
+    ].map(([v, l, c, i]) => `<${i == null ? 'div' : `a href="#/forecast" data-city="${i}"`} class="card kpi" style="--c:${c}"><b${i != null && v.length > 12 ? ' class="long"' : ''}>${v}</b><span>${l}</span></${i == null ? 'div' : 'a'}>`).join('');
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('[data-city]');
@@ -214,6 +215,9 @@ export function initPages(ctx) {
     <div class="pmm"><small>min</small>${Math.round(Math.min(...vals))}<small>max</small>${Math.round(Math.max(...vals))}</div></div>`;
   function cityExtras() {
     const i = state.city, o = outlook(i);
+    stopListening();
+    renderPeople(o.days[0]);
+    renderRecord(i, outlook, replay);
     $('hourly').innerHTML = o.f.mid.slice(0, 24).map((v, h) => {
       const d = replay.time(state.t + 1 + h), best = o.best && h >= o.best.h && h < o.best.h + 2;
       return `<div class="hr${best ? ' best' : ''}" title="${band(v)[1]}"><small>${d.toLocaleString('en-IN', { timeZone: 'UTC', hour: 'numeric', hour12: true })}</small>
@@ -269,7 +273,7 @@ export function initPages(ctx) {
   const ROUTES = {
     home: () => { kpis($('snapshot')); rankings(); $('snapWhen').textContent = 'Data for ' + fmt(replay.time(state.t), true) + ' IST. Move the time slider on the map to replay any moment.'; },
     forecast: () => { renders.studio(); cityExtras(); },
-    dashboard: renderDash,
+    dashboard: () => { renderDash(); renderNationalRecord(cities, outlook, replay); },
     compare: renderCompare,
     insights: () => { renders.dna(); renders.sparks(); },
     method: renders.lab,
@@ -287,6 +291,7 @@ export function initPages(ctx) {
     document.title = `AirSense India — ${{ home: 'know your air 3 days ahead', forecast: 'city forecast', dashboard: "officials' dashboard", compare: 'compare cities', insights: 'insights', method: 'method & data' }[page]}`;
     ROUTES[page]();
   }
+  initListen();
   addEventListener('hashchange', route);
   addEventListener('langchange', () => { if (current) ROUTES[current](); });
 

@@ -423,3 +423,16 @@ html:lang(hi) body, html:lang(te) body { line-height:1.7; }
 .btn.ghost:hover { border-color:var(--b); }
 .install-btn { margin-left:auto; margin-right:8px; background:transparent; color:#fff; border:1px solid rgba(255,255,255,.45); border-radius:4px; padding:5px 12px; font:600 .8rem Inter, sans-serif; cursor:pointer; }
 .install-btn:hover { background:rgba(255,255,255,.12); }
+
+/* advice by person, track record */
+.share-row { gap:8px; }
+#studio > .card { margin-bottom:16px; }
+.record { margin:16px 0; }
+.people { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:10px; }
+.person { border:1px solid var(--line); border-top:4px solid var(--c); border-radius:8px; padding:12px 14px; background:var(--soft); }
+.person p { font-size:.88rem; margin-top:4px; }
+.kpis.five { grid-template-columns:repeat(5,minmax(0,1fr)); margin-bottom:14px; }
+.record .kpis small { display:block; line-height:1.35; }
+@media (max-width:860px) { .people, .kpis.five { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+.kpi b.long { font-size:1.3rem; line-height:1.7; }
+@media (max-width:860px) { .kpi b.long { font-size:.95rem; } }

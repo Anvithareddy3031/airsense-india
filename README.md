@@ -22,6 +22,8 @@ A neural network trained on 1,038,960 city-hours of air-quality and weather data
 - **Browser-native ML:** the PyTorch models are exported and re-implemented in JavaScript; a parity test confirms identical results.
 - **Built for real use:** CPCB health bands, best time to go outside, city comparison, anomaly detection and city clustering.
 - **Updates itself:** a GitHub Actions job refreshes the data daily (three scheduled tries: 06:47, 10:13 and 16:43 IST, because GitHub can skip a run); the live site reads it through the jsDelivr CDN.
+- **Shows its own track record:** each city page compares the last 30 daily forecasts with what followed, next to a "same as today" guess; the dashboard counts warnings, misses and false alarms across all cities.
+- **Advice by person:** separate guidance for children, older people, people with asthma or heart trouble, and outdoor workers, plus a Listen button that reads the forecast aloud.
 - **For everyone:** English, Hindi and Telugu; text-size buttons, screen-reader labels and checked contrast (GIGW); installable on phones, works offline after the first visit, share links per city.
 
 > Research prototype. Air-quality values come from the CAMS atmospheric model (via Open-Meteo), not CPCB ground stations. It supports, and does not replace, official advisories.

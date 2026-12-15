@@ -157,8 +157,10 @@
     <input id="time2" type="range" step="1" aria-label="Forecast time">
     <p class="note">Tip: step back in time to test the AI. It only sees the past, so you can compare its forecast with what really happened.</p>
   </div>
-  <div class="share-row"><button id="shareBtn" class="btn ghost" type="button">Share this forecast</button></div>
+  <div class="share-row"><button id="listenBtn" class="btn ghost" type="button">Listen</button><button id="shareBtn" class="btn ghost" type="button">Share this forecast</button></div>
   <div class="card summary" id="summary" aria-live="polite"></div>
+  <div class="card"><h3>What should I do?</h3><div id="people" class="people"></div>
+    <p class="note" style="margin:12px 0 0">General guidance for the next 24 hours. If you have a health condition, follow your doctor's advice.</p></div>
   <div class="card hourly"><h3>Hourly forecast <small>next 24 hours</small></h3><div id="hourly" class="hours"></div></div>
   <div class="grid two">
     <div class="card"><h3>Pollutants <small>last 48 hours</small></h3><div id="pollutants" class="prows"></div></div>
@@ -186,11 +188,6 @@
         <div><b id="kErr">–</b><small>how far off it was</small></div>
       </div>
     </div>
-    <div class="card">
-      <h3>Why does the AI think so?</h3>
-      <p class="note">What pushed this forecast up (red) or down (blue).</p>
-      <div id="why"></div>
-    </div>
     <div class="card wide">
       <h3>Scenario simulator</h3>
       <p class="note">Change the last 24 hours of weather and watch the forecast respond. This shows what the AI learned from the past, not a guaranteed effect.</p>
@@ -202,6 +199,17 @@
       </div>
       <div class="row"><button id="reset" class="ghost">Reset</button><span id="whatifText"></span></div>
     </div>
+    <div class="card">
+      <h3>Why does the AI think so?</h3>
+      <p class="note">What pushed this forecast up (red) or down (blue).</p>
+      <div id="why"></div>
+    </div>
+  </div>
+  <div class="card record"><h3>How good were the last 30 days?</h3>
+    <p class="note">For each day, the AI forecast the next 24 hours using only what was known then. Here is how that compares with what followed.</p>
+    <div id="recordStats" class="kpis five"></div>
+    <div class="legend-line"><span><i style="background:#2f6fb5"></i>AI forecast</span><span><i style="background:#12233d"></i>What really happened</span></div>
+    <canvas id="recordChart" role="img" aria-label="Chart of forecast and actual PM2.5 for the last 30 days"></canvas>
   </div>
 </section>
 </main></div>
@@ -221,6 +229,9 @@
     <input id="time3" type="range" step="1" aria-label="Forecast time">
   </div>
   <div class="kpi-row" id="dashKpis"></div>
+  <div class="card record"><h3>Can the warnings be trusted? Last 30 days, all cities</h3>
+    <p class="note">A warning means the AI saw at least a 50% chance of unsafe air in the next 24 hours.</p>
+    <div id="nationalRecord" class="kpis five"><small>Checking…</small></div></div>
   <div class="card">
     <div class="toolbar">
       <div class="chips" id="dashFilter">
