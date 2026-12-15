@@ -68,8 +68,11 @@ async function main() {
       const sha = await fetch('https://api.github.com/repos/Anvithareddy3031/airsense-india/commits/main', { headers: { Accept: 'application/vnd.github.sha' }, signal: stop.signal })
         .then((r) => (r.ok ? r.text() : '')).catch(() => '');
       clearTimeout(timer);
-      if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error('no commit');
-      files = await loadAll(LIVE_DATA(sha));
+      // offline: use the commit this device loaded last time (kept by the service worker)
+      const ref = /^[0-9a-f]{40}$/.test(sha) ? sha : localStorage.getItem('as-commit');
+      if (!ref) throw new Error('no commit');
+      files = await loadAll(LIVE_DATA(ref));
+      localStorage.setItem('as-commit', ref);
     } catch { files = null; }
   }
   const [meta, modelJson, daily, terrain, bin] = files || await loadAll('data/');
@@ -455,4 +458,12 @@ document.getElementById('installBtn').onclick = async () => {
   installEvent = null;
   document.getElementById('installBtn').hidden = true;
 };
-if ('serviceWorker' in navigator && location.hostname !== 'localhost') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(async () => {
+    // Files loaded before the worker took over are requested once more so it can keep them.
+    if (document.readyState !== 'complete') await new Promise((r) => addEventListener('load', r, { once: true }));
+    await new Promise((r) => setTimeout(r, 8000));
+    const urls = performance.getEntriesByType('resource').map((e) => e.name).filter((u) => !u.includes('api.github.com'));
+    for (const u of new Set([location.origin + '/', ...urls])) await fetch(u).catch(() => {});
+  }).catch(() => { /* the site works without it */ });
+}

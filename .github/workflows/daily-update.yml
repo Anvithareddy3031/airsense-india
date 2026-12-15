@@ -2,7 +2,13 @@ name: Daily data update
 
 on:
   schedule:
-    - cron: "30 1 * * *"   # 07:00 IST every day
+    # GitHub may delay or skip a scheduled run, so there are three chances a day.
+    - cron: "17 1 * * *"    # 06:47 IST
+    - cron: "43 4 * * *"    # 10:13 IST
+    - cron: "13 11 * * *"   # 16:43 IST
+  push:
+    branches: [main]
+    paths: [".github/workflows/daily-update.yml"]   # test run whenever this file changes
   workflow_dispatch: {}      # also runnable by hand from the Actions tab
 
 permissions:
