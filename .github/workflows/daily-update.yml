@@ -2,10 +2,11 @@ name: Daily data update
 
 on:
   schedule:
-    # GitHub may delay or skip a scheduled run, so there are three chances a day.
+    # GitHub may delay or skip a scheduled run, so there are four chances a day.
     - cron: "17 1 * * *"    # 06:47 IST
     - cron: "43 4 * * *"    # 10:13 IST
     - cron: "13 11 * * *"   # 16:43 IST
+    - cron: "37 15 * * *"   # 21:07 IST
   push:
     branches: [main]
     paths: [".github/workflows/daily-update.yml"]   # test run whenever this file changes
@@ -23,17 +24,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "24"
 
       - name: Install
         run: pip install numpy pandas

@@ -75,7 +75,13 @@ def main():
     if (WEB / "recent.bin").exists() and meta["replay"]["hours"] == n:
         old = load_web_replay(WEB / "recent.bin", len(meta["cities"]), n)
         days = min(days, (now.normalize() - old_end.normalize()).days + OVERLAP_DAYS)
-    fetch_recent(now, days)
+    try:
+        fetch_recent(now, days)
+    except RuntimeError as e:
+        # The free data service sometimes refuses GitHub's shared computers. That is not a
+        # fault in this code: skip, keep the current data, and let the next scheduled try fetch it.
+        print(f"::warning::data service unavailable, skipping this run: {e}")
+        return
 
     features.RAW = RECENT              # load_city reads from features.RAW
     names = [c["name"] for c in meta["cities"]]
